@@ -1,6 +1,10 @@
 site_name: MP08 Serveis de xarxa i internet
 site_description: Teoria del mòdul MP08 (0375) Serveis de xarxa i internet – CFGS ASIX, 2n curs
 site_author: Diego González
+site_url: https://diegogonzalez48.github.io/MP08-Serveis-xarxa-internet/
+repo_url: https://github.com/diegogonzalez48/MP08-Serveis-xarxa-internet
+repo_name: MP08-Serveis-xarxa-internet
+edit_uri: edit/main/docs/
 docs_dir: docs
 theme:
   name: material
