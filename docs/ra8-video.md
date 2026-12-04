@@ -2,6 +2,12 @@
 
 > **RA8.** Administra serveis de vídeo identificant les necessitats de distribució i adaptant els formats.
 
+!!! abstract "A8 · Serveis de vídeo i videoconferència (5 h)"
+    - **Pt8.1** El mateix vídeo en diversos formats amb ffmpeg, pàgina HTML5 amb `<video>`, captura del trànsit i vodcast RSS.
+    - **Pt8.2** MediaMTX rep l'emissió d'OBS Studio (RTMP) i la serveix per HLS i WebRTC.
+    - **Pt8.3** Jitsi Meet amb el certificat del domini; proves amb navegador i app, i comparativa amb Teams.
+    - **Q4 i PP4** Qüestionari i prova pràctica del bloc RA7-RA8.
+
 ## 1. Formats d'imatge
 
 | Tipus | Descripció | Formats |
@@ -103,6 +109,12 @@ Eines gràfiques: **HandBrake** (conversió), **Shotcut** / **Kdenlive** (edici�
 | **HLS** / **DASH** | 6–30 s (LL-HLS: 2–3 s) | Distribució massiva per HTTP, adaptativa, compatible amb CDN |
 | **WebRTC** | < 0,5 s | Videoconferència i directe interactiu al navegador |
 
+**Descàrrega progressiva.** És la manera més senzilla de servir vídeo: un fitxer MP4 o WebM
+en un servidor web normal. El navegador comença a reproduir-lo mentre es descarrega i, per saltar
+a un punt, demana només un tros amb la capçalera `Range: bytes=…`; el servidor respon
+`206 Partial Content`. Amb Wireshark o les eines del navegador (`F12` → Xarxa) es veuen aquestes
+peticions. No s'adapta a l'ample de banda: tothom rep la mateixa qualitat.
+
 **Streaming adaptatiu (HLS).** El vídeo es codifica en diverses qualitats (*escala de bitrates*:
 360p, 720p, 1080p) i es trosseja en fragments. Una llista mestra `.m3u8` indica les variants i el
 reproductor canvia de qualitat segons l'ample de banda.
@@ -190,9 +202,18 @@ sudo ufw allow 443/tcp && sudo ufw allow 10000/udp
 També hi ha videoconferència sobre **SIP** amb Asterisk i telèfons o softphones amb vídeo (vegeu
 [RA7 §6](ra7-audio.md#6-veu-sobre-ip-voip)).
 
+**Jitsi Meet o Microsoft Teams?**
+
+| | Jitsi Meet | Microsoft Teams |
+| --- | --- | --- |
+| Model | Programari lliure, autoallotjat o servei públic | Servei gestionat amb llicència de Microsoft 365 |
+| Accés | Navegador (WebRTC) o app, sense compte si es permet | App o navegador, amb compte de l'organització |
+| Integració | Autenticació opcional (LDAP, JWT) | Correu, calendari, fitxers i xat de Microsoft 365 |
+| Dades | Al teu servidor | Als centres de dades de Microsoft |
+
 ## 6. Sindicació i subscripció de vídeo
 
-- **Videopodcast**: igual que un podcast d'àudio ([RA7 §5](ra7-audio.md#5-sindicacio-i-subscripcio-podcasts)),
+- **Videopodcast** (*vodcast*): igual que un podcast d'àudio ([RA7 §5](ra7-audio.md#5-sindicacio-i-subscripcio-podcasts)),
   però l'`<enclosure>` apunta a un `.mp4` amb `type="video/mp4"`.
 - Les plataformes (YouTube, PeerTube, Vimeo) ofereixen canals **RSS/Atom** per canal o llista
   de reproducció; PeerTube també es pot seguir des del Fediverse (ActivityPub).
@@ -247,14 +268,16 @@ consum d'ample de banda (`iftop`, `nload`) amb diversos espectadors.
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 8.1 Descriu la funcionalitat del servei de vídeo. | 3 |
-| 8.2 Instal·la i configura un servidor de vídeo. | 4 |
+| 8.2* Instal·la i configura un servidor de vídeo (MediaMTX). | 4 |
 | 8.3 Configura el client per a l'accés al servidor de vídeo. | 4, 6, 8 |
 | 8.4 Reconeix i utilitza formats de compressió de vídeo digital. | 1, 2 |
 | 8.5 Utilitza tècniques de sindicació i subscripció de vídeo. | 6 |
 | 8.6 Descriu les característiques i els protocols utilitzats en el servei de videoconferència. | 5 |
-| 8.7 Instal·la i configura eines gràfiques per fer videoconferències. | 5 |
+| 8.7* Instal·la i configura eines gràfiques per fer videoconferències (Jitsi Meet). | 5 |
 | 8.8 Utilitza eines gràfiques i navegadors per fer videoconferències. | 5 |
-| 8.9 Elabora documentació relativa a la instal·lació i administració del servidor de vídeo i del servei de videoconferència. | Informe de la pràctica |
+| 8.9 Elabora documentació relativa a la instal·lació i administració del servidor de vídeo i del servei de videoconferència. | Informe de la pràctica (D) |

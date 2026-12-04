@@ -2,6 +2,14 @@
 
 > **RA3.** Administra servidors web aplicant criteris de configuració i assegurant el funcionament del servei.
 
+!!! abstract "A3 · Servidors web, certificats i monitoratge (12 h)"
+    - **Pt3.1** Apache a `us1` i Nginx a `us2`, amb un lloc virtual per alumne amb el domini propi: en local, a Proxmox, a casa i a Amazon.
+    - **Pt3.2** Zona `/privat` amb autenticació Basic o Digest; mòduls rewrite, headers, userdir i PHP-FPM.
+    - **Pt3.3** Certificats amb CA pròpia (OpenSSL) i Let's Encrypt amb certbot a Amazon; redirecció a HTTPS, HSTS i HTTP/2.
+    - **Pt3.4** server-status i server-info integrats a Zabbix; estadístiques amb GoAccess i comparativa amb Matomo.
+    - **Pt3.5** Àlies `/netboot` al lloc virtual i lloc intranet a IIS amb protecció d'URL.
+    - **D3** Documentació (inclou la lectura de documentació oficial en anglès).
+
 ## 1. Fonaments i protocols
 
 El **web** és un sistema client-servidor: el **client** (navegador, `curl`, una app) demana
@@ -90,7 +98,7 @@ multiplexació de peticions en una connexió, sempre amb TLS als navegadors) · 
     | Registres | `/var/log/apache2/access.log`, `error.log` |
     | Usuari del procés | `www-data` |
 
-=== "AlmaLinux 10 · Apache"
+=== "AlmaLinux 10 (ampliació) · Apache"
 
     ```bash
     sudo dnf install httpd mod_ssl
@@ -118,6 +126,33 @@ multiplexació de peticions en una connexió, sempre amb TLS als navegadors) · 
     Configuració a `/etc/nginx/nginx.conf`; llocs a `/etc/nginx/sites-available/` (Ubuntu) o
     `/etc/nginx/conf.d/*.conf` (AlmaLinux).
 
+### IIS (Windows Server 2025)
+
+```powershell
+Install-WindowsFeature Web-Server, Web-Url-Auth, Web-Basic-Auth, Web-Windows-Auth -IncludeManagementTools
+New-Item -ItemType Directory C:\inetpub\intranet
+New-Website -Name "intranet" -HostHeader "intranet.windows.asix2.lan" -Port 80 -PhysicalPath "C:\inetpub\intranet"
+```
+
+Al **Gestor d'IIS**, cada lloc té *enllaços* (*bindings*: IP, port, nom de host i certificat),
+mòduls i regles d'accés. La **protecció d'URL** (autorització d'URL) permet o denega l'accés a una
+carpeta segons l'usuari o el grup de Windows:
+
+```xml title="C:\inetpub\intranet\privat\web.config"
+<configuration>
+  <system.webServer>
+    <security>
+      <authorization>
+        <remove users="*" roles="" verbs="" />
+        <add accessType="Allow" roles="Administradors" />
+      </authorization>
+    </security>
+  </system.webServer>
+</configuration>
+```
+
+Cal desactivar l'autenticació anònima en aquesta carpeta i activar-ne una altra (Windows o Basic sobre HTTPS).
+
 !!! tip "Comprova sempre la sintaxi abans de recarregar"
     `sudo apachectl configtest` · `sudo nginx -t` · després `sudo systemctl reload apache2|httpd|nginx`.
 
@@ -136,6 +171,25 @@ Apache s'amplia amb mòduls:
 | `mod_userdir` | Pàgines personals `~usuari` |
 | `mod_http2` | HTTP/2 |
 
+Exemples de `mod_alias`, `mod_userdir` i `mod_info`:
+
+```apache
+# Àlies: publica un directori de fora de l'arrel del lloc (p. ex. les imatges de l'arrencada per xarxa)
+Alias /netboot /srv/tftp
+<Directory /srv/tftp>
+    Options +Indexes
+    Require ip 192.168.80.0/24
+</Directory>
+
+# Pàgines personals: http://servidor/~anna → /home/anna/public_html  (a2enmod userdir)
+
+# Configuració carregada del servidor (a2enmod info)
+<Location "/server-info">
+    SetHandler server-info
+    Require ip 192.168.80.0/24
+</Location>
+```
+
 **MPM** (*Multi-Processing Module*): Apache fa servir `event` per defecte. Per executar PHP es
 recomana **PHP-FPM** en lloc de `mod_php`:
 
@@ -149,7 +203,7 @@ recomana **PHP-FPM** en lloc de `mod_php`:
     echo '<?php phpinfo();' | sudo tee /var/www/html/info.php   # esborra-ho després de provar
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo dnf install php php-fpm
@@ -423,7 +477,10 @@ ab -n 1000 -c 50 http://intranet.asix2.lan/        # Apache Bench (paquet apache
 curl -o /dev/null -s -w "%{http_code} %{time_total}s\n" https://intranet.asix2.lan/
 ```
 
-En producció s'utilitzen eines com **Zabbix**, **Prometheus + Grafana** o Uptime Kuma.
+**Zabbix 7.0 LTS** recull aquestes dades i avisa si el servei cau o va lent. Té plantilles
+preparades: **Apache by HTTP** (llegeix `server-status?auto`) i **Nginx by HTTP** (llegeix
+`stub_status`). S'afegeix el servidor com a *host*, se li assigna la plantilla i es defineix la URL
+de l'estat a les macros. Altres eines: Prometheus + Grafana, Uptime Kuma.
 
 ## 8. Registres i estadístiques
 
@@ -441,6 +498,17 @@ awk '{print $9}' /var/log/apache2/access.log | sort | uniq -c                   
 grep " 404 " /var/log/apache2/access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head
 sudo goaccess /var/log/apache2/access.log --log-format=COMBINED -o /var/www/html/informe.html
 ```
+
+**GoAccess o Matomo?**
+
+| | GoAccess | Matomo |
+| --- | --- | --- |
+| Font de dades | Registres del servidor (`access.log`) | Codi JavaScript a les pàgines (o importació de registres) |
+| Instal·lació | Una ordre, sense base de dades | Aplicació PHP + MySQL/MariaDB |
+| Informació | Visites, IP, codis d'estat, robots, ample de banda | Comportament de l'usuari: recorreguts, objectius, dispositius |
+| Privadesa | No envia res a tercers | Autoallotjat; es pot configurar sense galetes (RGPD) |
+
+Webalizer, que es feia servir abans, ja no és als repositoris d'Ubuntu 26.04.
 
 Els registres es roten automàticament amb **logrotate** (`/etc/logrotate.d/apache2`).
 El registre d'errors (`error.log`) és el primer lloc on mirar quan una pàgina dona `500` o `403`.
@@ -485,15 +553,18 @@ El navegador és el client del servei. Paràmetres d'aparença i d'ús que cal c
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 3.1 Descriu els fonaments i protocols en els quals es basa el funcionament d'un servidor web. | 1 |
-| 3.2 Instal·la i configura servidors web. | 2 |
+| 3.2* Instal·la i configura servidors web (Apache a us1, Nginx a us2 i IIS a Windows Server). | 2 |
 | 3.3 Amplia la funcionalitat del servidor mitjançant l'activació i configuració de mòduls. | 3 |
-| 3.4 Crea i configura llocs web virtuals. | 4 |
-| 3.5 Configura els mecanismes d'autenticació i control d'accés del servidor. | 5 |
-| 3.6 Obté i instal·la certificats digitals. | 6 |
+| 3.4* Crea i configura llocs web virtuals (un per alumne amb el domini propi). | 4 |
+| 3.5 Configura els mecanismes d'autenticació i control d'accés del servidor. | 2 (IIS), 5 |
+| 3.6* Obté i instal·la certificats digitals (CA pròpia i Let's Encrypt amb certbot). | 6 |
 | 3.7 Estableix mecanismes per assegurar les comunicacions entre el client i el servidor. | 6 |
-| 3.8 Realitza proves de monitoratge del servei. | 7, 9 (eines del navegador) |
-| 3.9 Analitza els registres del servei per a l'elaboració d'estadístiques i la resolució d'incidències. | 8 |
-| 3.10 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús del servei. | Informe de la pràctica |
+| 3.8* Realitza proves de monitoratge del servei (server-status, server-info i Zabbix). | 3, 7, 9 |
+| 3.9* Analitza els registres del servei per a l'elaboració d'estadístiques i la resolució d'incidències (GoAccess i Matomo). | 8 |
+| 3.10 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús del servei. | Informe de la pràctica (D) |
+| 3.11* Interpreta documentació professional en llengua anglesa (criteri afegit). | Bibliografia; D |

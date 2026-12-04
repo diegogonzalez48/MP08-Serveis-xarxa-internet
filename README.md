@@ -1,7 +1,7 @@
 # MP08 · Serveis de xarxa i internet (ASIX2)
 
 Apunts de teoria del mòdul **MP08 (0375) Serveis de xarxa i internet** del CFGS ASIX, organitzats
-per resultats d'aprenentatge (RA1–RA8). Exemples per a **Ubuntu Server 26.04 LTS** i **AlmaLinux 10**.
+per resultats d'aprenentatge (RA1–RA8). Exemples per a **Ubuntu Server 26.04 LTS**, Zentyal 8.1 i FreePBX 17, amb AlmaLinux 10 com a ampliació opcional.
 
 | RA | Tema |
 | --- | --- |

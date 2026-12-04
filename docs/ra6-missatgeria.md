@@ -2,6 +2,12 @@
 
 > **RA6.** Administra serveis de missatgeria instantània, notícies i llistes de distribució, verificant i assegurant l'accés dels usuaris.
 
+!!! abstract "A6 · Missatgeria instantània, notícies i llistes de distribució (6 h)"
+    - **Pt6.1** Jabber de Zentyal (domini, SSL, sales MUC, llista de contactes compartida); xat del grup amb Gajim, Pidgin i Profanity.
+    - **Pt6.2** Servidor de notícies INN2 o leafnode a Ubuntu amb grups locals; client slrn o Thunderbird.
+    - **Pt6.3** Llistes de distribució: àlies de grup a Zentyal i Mailman 3 (llista d'anuncis i de discussió moderada; accés obert i tancat).
+    - **Q3 i PP3** Qüestionari i prova pràctica del bloc RA5-RA6.
+
 ## 1. Descripció dels serveis
 
 | Servei | Comunicació | Protocol obert | Exemple d'ús |
@@ -38,7 +44,17 @@ _xmpp-server._tcp.asix2.lan. IN SRV 0 5 5269 us2.asix2.lan.
 conference.asix2.lan.        IN CNAME us2.asix2.lan.
 ```
 
-### Servidor Prosody
+### Servidor de les pràctiques: Jabber de Zentyal
+
+El mòdul **Jabber** de Zentyal configura **ejabberd** amb els usuaris del controlador de domini:
+
+1. Activa el mòdul Jabber i defineix el **domini XMPP** (normalment el del grup).
+2. Activa **SSL** (obligatori per als clients actuals) i les **sales de conferència** (MUC).
+3. Activa la **llista de contactes compartida** perquè tots els usuaris es vegin entre ells.
+4. A cada usuari, marca el **compte Jabber** (es fa a l'A5 en crear les bústies).
+5. Obre els ports 5222 (i 5269 si cal federació) al tallafoc.
+
+### Alternativa manual: Prosody
 
 === "Ubuntu 26.04"
 
@@ -47,7 +63,7 @@ conference.asix2.lan.        IN CNAME us2.asix2.lan.
     sudo ufw allow 5222,5269/tcp
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     Prosody és a EPEL o es pot executar en un contenidor:
 
@@ -133,7 +149,7 @@ sudo prosodyctl check connectivity                 # comprova DNS i ports
     sudo ufw allow 119,563/tcp
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     INN no és als repositoris base: es fa servir un contenidor o es compila.
 
@@ -164,6 +180,9 @@ sudo ctlinnd checkfile && sudo systemctl restart inn2
 
 Clients: **Thunderbird** (compte de grups de notícies), **slrn** i `tin` (text), Pan (gràfic).
 
+**leafnode** és una alternativa molt més senzilla a INN per a pocs usuaris: un servidor NNTP local
+que pot recollir grups d'un servidor extern i servir-ne de propis.
+
 ## 4. Llistes de distribució
 
 ### Conceptes
@@ -185,6 +204,7 @@ subscriptors, gestionant altes, baixes, moderació i arxiu.
 - **Oberta**: qualsevol es pot subscriure (amb confirmació per correu, per evitar subscripcions falses).
 - **Amb aprovació**: el propietari accepta cada sol·licitud.
 - **Tancada**: només l'administrador afegeix membres.
+- **Per invitació**: el propietari envia una invitació i la persona l'accepta.
 - **Arxiu** públic, privat (només membres) o desactivat.
 - Opcions per membre: rebre cada missatge o un **resum** (*digest*), pausar la recepció.
 
@@ -199,7 +219,7 @@ d'administració i subscripció) i **HyperKitty** (arxiu web).
     sudo apt install mailman3-full     # inclou Postorius i HyperKitty
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     Es recomana el contenidor oficial `docker-mailman` amb Podman.
 
@@ -255,13 +275,15 @@ sudo tail -f /var/log/mailman3/mailman.log
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 6.1 Descriu els serveis de missatgeria instantània, notícies i llistes de distribució. | 1, 2, 3, 4 |
-| 6.2 Instal·la i configura el servei de missatgeria instantània. | 2 |
+| 6.2* Instal·la i configura el servei de missatgeria instantània (mòdul Jabber/XMPP de Zentyal). | 2 |
 | 6.3 Utilitza clients gràfics i de text de missatgeria instantània. | 2 |
 | 6.4 Instal·la i configura el servei de notícies. | 3 |
 | 6.5 Instal·la i configura el servei de llistes de distribució. | 4 |
 | 6.6 Determina el tipus de llista i els modes d'accés permesos. | 4 |
 | 6.7 Crea comptes d'usuari verificant-ne l'accés als serveis de missatgeria instantània, notícies i llistes de distribució. | 5 |
-| 6.8 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús dels serveis. | Informe de la pràctica |
+| 6.8 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús dels serveis de missatgeria instantània, notícies i llistes de distribució. | Informe de la pràctica (D) |

@@ -2,6 +2,13 @@
 
 > **RA7.** Administra serveis d'àudio identificant les necessitats de distribució i adaptant els formats.
 
+!!! abstract "A7 · Serveis d'àudio i telefonia IP (7 h)"
+    - **Pt7.1** FreePBX 17 (Debian 12) a la zona taronja amb un mínim de 2 extensions: softphone, telèfon Cisco (amb obertura de ports o VPN) i bústia de veu.
+    - **Pt7.2** Captura d'una trucada amb Wireshark i reproducció del flux RTP.
+    - **Pt7.3** Emissora amb Icecast i Liquidsoap; clients VLC i mpv i reproductor HTML5; conversió de formats amb ffmpeg.
+    - **Pt7.4** Podcast RSS 2.0 al lloc virtual, validació W3C i subscripció amb AntennaPod.
+    - **Opcional** FreePBX a casa amb una troncal real.
+
 ## 1. Àudio digital
 
 Per digitalitzar el so (una ona contínua) es fan dues operacions:
@@ -95,7 +102,7 @@ flux es publica en un **punt de muntatge** (`/radio.ogg`).
     sudo ufw allow 8000/tcp
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo dnf install epel-release && sudo dnf install icecast    # o contenidor amb Podman
@@ -198,7 +205,8 @@ periòdicament i descarrega els episodis nous. La clau és l'etiqueta `<enclosur
 - `length` és la mida en bytes (`stat -c %s ep1.mp3`); `type` és el tipus MIME.
 - El servidor web ha de servir el fitxer amb el tipus MIME correcte i admetre peticions de rang
   (`Accept-Ranges`) perquè el client pugui avançar dins de l'episodi.
-- Valida el canal amb un validador RSS abans de publicar-lo.
+- Valida el canal amb el [validador de canals del W3C](https://validator.w3.org/feed/) abans de publicar-lo.
+- Prova la subscripció amb una aplicació de podcasts com **AntennaPod** (Android) o gPodder.
 
 ## 6. Veu sobre IP (VoIP)
 
@@ -250,6 +258,25 @@ Clients (*softphones*): Linphone, MicroSIP, Zoiper o telèfons IP físics. Verif
 `asterisk -rvvv` → `pjsip show endpoints`, i Wireshark amb *Telephony → VoIP Calls* per veure el
 flux SIP i reproduir l'RTP.
 
+### FreePBX 17
+
+**FreePBX** és una interfície web per administrar Asterisk sense editar fitxers a mà. La versió 17
+s'instal·la sobre **Debian 12** amb l'script oficial de Sangoma, en una màquina virtual pròpia.
+
+1. **Extensions**: *Applications → Extensions → Add Extension → PJSIP*. Número (101), nom i
+   contrasenya (*secret*). Activa la **bústia de veu**. Prem **Apply Config**.
+2. **Softphone** (Linphone o MicroSIP): servidor = IP de FreePBX, usuari = número d'extensió,
+   contrasenya = *secret*. L'estat ha de passar a *registrat*.
+3. **Telèfon IP Cisco**: necessita firmware SIP i la seva configuració per TFTP. El servidor TFTP
+   s'anuncia per DHCP amb l'opció 150 ([RA2](ra2-dhcp.md#opcions-per-a-telefons-ip)).
+4. **Tallafoc**: SIP (5060/UDP) i RTP (10000–20000/UDP). Entre zones d'IPFire o des de casa,
+   obertura de ports o, millor, una **VPN**.
+5. **Troncal** (opcional): connecta la centraleta amb un operador per trucar a la xarxa pública.
+
+**Capturar una trucada.** Amb Wireshark a la interfície de FreePBX, fes una trucada entre dues
+extensions. A *Telephony → VoIP Calls* apareix la trucada; *Flow Sequence* mostra els missatges
+SIP i *Play Streams* reprodueix la veu del flux RTP: sense SRTP, la conversa es pot escoltar.
+
 **Qualitat de servei (QoS).** La veu és sensible a la **latència** (< 150 ms), al **jitter**
 (variació del retard) i a la **pèrdua de paquets** (< 1 %). Es fan servir VLAN de veu i
 marcatge DSCP **EF** per prioritzar-la a la xarxa.
@@ -278,13 +305,15 @@ marcatge DSCP **EF** per prioritzar-la a la xarxa.
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
-| 7.1 Descriu la funcionalitat del servei d'àudio. | 1, 3 |
-| 7.2 Instal·la i configura un servidor de distribució d'àudio. | 4 |
-| 7.3 Instal·la i configura el client per a l'accés al servidor d'àudio. | 4, 6 |
-| 7.4 Reconeix i utilitza formats d'àudio digital. | 1, 2 |
+| 7.1* Descriu la funcionalitat del servei d'àudio (streaming i telefonia IP). | 1, 3, 6 |
+| 7.2* Instal·la i configura un servidor de distribució d'àudio (Icecast i centraleta VoIP FreePBX). | 4, 6 |
+| 7.3* Instal·la i configura el client per a l'accés al servidor d'àudio (reproductors, softphone i telèfon IP). | 4, 6 |
+| 7.4* Reconeix i utilitza formats d'àudio digital (inclosos els còdecs de veu G.711, G.722 i Opus). | 1, 2 |
 | 7.5 Utilitza eines de reproducció d'àudio en el client. | 2, 4 |
 | 7.6 Utilitza serveis d'àudio a través del navegador. | 4, 5 |
 | 7.7 Utilitza tècniques de sindicació i subscripció d'àudio. | 5 |
-| 7.8 Elabora documentació relativa a la instal·lació i administració del servidor d'àudio. | Informe de la pràctica |
+| 7.8 Elabora documentació relativa a la instal·lació i administració del servidor d'àudio. | Informe de la pràctica (D) |

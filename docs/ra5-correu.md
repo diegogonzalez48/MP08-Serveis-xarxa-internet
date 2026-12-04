@@ -2,6 +2,19 @@
 
 > **RA5.** Administra servidors de correu electrònic, aplicant criteris de configuració i garantint la seguretat del servei.
 
+!!! abstract "A5 · Servei de correu electrònic amb Zentyal (12 h)"
+    - **Pt5.1** Zentyal 8.1 a la zona taronja d'IPFire: mòduls de DNS, controlador de domini, Jabber, correu, filtre de correu, SOGo, xarxa, tallafoc i antivirus.
+    - **Pt5.2** Zona del grup al DNS del professorat (`A`, `MX`, `TXT`, `CNAME`) i reexpedició del DNS de Zentyal.
+    - **Pt5.3** Un compte per membre amb bústia d'1 GB i Jabber; accés per SOGo i per Thunderbird (IMAPS i SMTP autenticat).
+    - **Pt5.4** Correu signat i xifrat entre grups; cua de sortida i capçaleres completes.
+    - **Pt5.5** Alertes per correu: notificacions de Proxmox cap a la bústia del grup.
+    - **Demostració** Microsoft 365 i Exchange Online amb el tenant del centre.
+
+!!! info "Per què s'explica Postfix i Dovecot si es fa servir Zentyal?"
+    Zentyal configura Postfix i Dovecot per tu des d'una interfície web. Els apartats 3 i 4 expliquen
+    què hi ha a sota, i serveixen per entendre els errors, llegir els registres i fer el mateix
+    sense Zentyal. L'apartat 10 explica Zentyal.
+
 ## 1. Arquitectura i protocols
 
 ```text
@@ -92,7 +105,7 @@ Formats de bústia:
     sudo ufw allow 25,587/tcp
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo dnf install postfix s-nail
@@ -199,7 +212,7 @@ ls ~pere/Maildir/new/
     }
     ```
 
-=== "AlmaLinux 10 · Dovecot 2.3"
+=== "AlmaLinux 10 (ampliació) · Dovecot 2.3"
 
     ```bash
     sudo dnf install dovecot
@@ -343,6 +356,40 @@ Les **capçaleres completes** d'un missatge (`Received:`, `Authentication-Result
 mostren per quins servidors ha passat i si ha superat SPF, DKIM i DMARC. A Thunderbird:
 *Visualitza → Codi font del missatge*.
 
+## 10. Zentyal 8.1
+
+**Zentyal** és un servidor per a pimes basat en Ubuntu Server 24.04 que s'administra per web
+(`https://servidor:8443`). Cada funció és un **mòdul** que configura programari lliure:
+
+| Mòdul de Zentyal | Programari | Què hi fas a la pràctica |
+| --- | --- | --- |
+| Correu | Postfix (SMTP) i Dovecot (IMAP/POP3) | Domini virtual de correu, bústies, àlies, quotes |
+| Webmail | SOGo | Correu, calendari i contactes al navegador |
+| Filtre de correu | amavisd-new + SpamAssassin | Antispam, llistes grises, política d'adjunts |
+| Antivirus | ClamAV | Anàlisi dels missatges |
+| Controlador de domini | Samba | Usuaris i grups compartits per tots els serveis |
+| Jabber | ejabberd | Missatgeria instantània amb els mateixos usuaris ([RA6](ra6-missatgeria.md)) |
+| DNS, xarxa, tallafoc | BIND, iptables/nftables | Zona local i reexpedició al DNS del professorat |
+
+Ordre de configuració recomanat: xarxa → DNS → controlador de domini → correu → filtre i antivirus
+→ webmail → usuaris. Comprova cada pas abans de continuar: un error de DNS es nota després al correu.
+
+**Alertes per correu.** Proxmox VE envia notificacions (còpies de seguretat, errors de disc) a un
+destí **SMTP**: *Datacenter → Notifications → Add SMTP*, amb el servidor Zentyal, el port 587 i un
+compte del grup. És un ús real del servei: la bústia del grup rep les alertes de la infraestructura.
+
+## 11. Correu autoallotjat o gestionat
+
+| | Zentyal (autoallotjat) | Microsoft 365 · Exchange Online (gestionat) |
+| --- | --- | --- |
+| On és | Servidor propi (o al núvol, administrat per tu) | Centres de dades de Microsoft (SaaS) |
+| Cost | Maquinari i hores d'administració | Llicència per usuari i mes |
+| Administració | Tu: actualitzacions, còpies, antispam, certificats | Microsoft; tu gestiones usuaris i polítiques |
+| Registres DNS | `MX` cap al teu servidor, SPF, DKIM i DMARC propis | `MX` cap a `*.mail.protection.outlook.com`, SPF amb `include:spf.protection.outlook.com`, `CNAME` d'autodiscover i DKIM |
+| Control de les dades | Total | Segons el contracte i la regió del tenant |
+
+Google Workspace i Zimbra són altres opcions habituals.
+
 ## Autoavaluació
 
 ??? question "Quina diferència hi ha entre POP3 i IMAP?"
@@ -362,14 +409,17 @@ mostren per quins servidors ha passat i si ha superat SPF, DKIM i DMARC. A Thund
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 5.1 Descriu els diferents protocols que intervenen en l'enviament i recollida del correu electrònic. | 1 |
-| 5.2 Instal·la i configura un servidor de correu electrònic. | 3, 4 |
-| 5.3 Crea comptes d'usuari i en verifica l'accés. | 2, 3, 9 |
-| 5.4 Estableix i aplica mètodes per impedir usos indeguts del servidor de correu electrònic. | 6 |
+| 5.2* Instal·la i configura un servidor de correu electrònic (Zentyal 8.1 a la zona taronja d'IPFire). | 3, 4, 10 |
+| 5.3* Crea comptes d'usuari i en verifica l'accés (bústies d'1 GB amb compte Jabber associat). | 2, 3, 9, 10 |
+| 5.4* Estableix i aplica mètodes per impedir usos indeguts del servidor de correu electrònic (filtre de correu, antivirus, relay autenticat, SPF, DKIM i DMARC). | 6, 10 |
 | 5.5 Instal·la serveis per permetre la recollida remota del correu existent en les bústies d'usuari. | 4 |
 | 5.6 Usa clients de correu electrònic per enviar i rebre correu des dels comptes creats en el servidor. | 5 |
 | 5.7 Utilitza la signatura digital i el correu xifrat. | 7 |
 | 5.8 Configura el servidor de correu com a servei segur. | 4, 8 |
-| 5.9 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'utilització del servei. | Informe de la pràctica |
+| 5.9 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'utilització del servei. | Informe de la pràctica (D) |
+| 5.10* Interpreta documentació professional en llengua anglesa (criteri afegit). | Bibliografia; D |

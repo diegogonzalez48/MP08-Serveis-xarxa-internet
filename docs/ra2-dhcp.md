@@ -2,6 +2,12 @@
 
 > **RA2.** Administra serveis de configuració automàtica, identificant-los i verificant la correcta assignació dels paràmetres.
 
+!!! abstract "A2 · Configuració automàtica de xarxa i arrencada per xarxa (7 h)"
+    - **Pt2.1** Kea DHCPv4 al rang assignat de la xarxa amfitriona (*host-only*): opcions bàsiques i reserves per MAC.
+    - **Pt2.2** Opcions PXE (`next-server`, `boot-file-name`) i servei TFTP: arrencada per xarxa de Puppy Linux o netboot de Debian.
+    - **Investigació** Modes d'arrencada d'un equip (BIOS, UEFI, PXE, iPXE, HTTP boot).
+    - **Q1 i PP1** Qüestionari i prova pràctica del bloc RA1-RA2.
+
 ## 1. Per què configurar automàticament
 
 Cada equip d'una xarxa IP necessita com a mínim: **adreça IP**, **màscara**, **porta d'enllaç** i
@@ -83,7 +89,7 @@ existeix. El substitut és **Kea**, del mateix fabricant (ISC). Diferències pri
     sudo ufw allow 67/udp
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo dnf install kea
@@ -164,6 +170,49 @@ El client PXE rep IP i el nom del fitxer d'arrencada, el descarrega per **TFTP**
 i arrenca. Per servir equips UEFI i BIOS alhora es fan servir **classes de client** segons
 l'opció 93 (arquitectura del client).
 
+#### Servei TFTP
+
+```bash
+sudo apt install tftpd-hpa            # arrel: /srv/tftp (fitxer /etc/default/tftpd-hpa)
+sudo cp pxelinux.0 ldlinux.c32 /srv/tftp/
+sudo systemctl restart tftpd-hpa
+tftp 192.168.80.10 -c get pxelinux.0  # prova des d'un client
+```
+
+### Modes d'arrencada d'un equip
+
+| Mode | Com arrenca | Què li cal de la xarxa |
+| --- | --- | --- |
+| **BIOS** (llegat) | Llegeix el sector d'arrencada del disc (MBR) | — |
+| **UEFI** | Executa un fitxer `.efi` d'una partició EFI (taules GPT); pot exigir **Secure Boot** | — |
+| **PXE** | El firmware de la targeta de xarxa demana IP per DHCP i descarrega un carregador per TFTP | DHCP + TFTP: `pxelinux.0` (BIOS) o `bootx64.efi` / `grubx64.efi` (UEFI) |
+| **iPXE** | Carregador PXE millorat: arrenca per HTTP, iSCSI, amb scripts i menús | Es carrega per PXE (*chainloading*) i després baixa la resta per HTTP |
+| **HTTP boot** | UEFI 2.5 o posterior descarrega l'imatge directament per HTTP(S), sense TFTP | DHCP amb una URL `http://` com a fitxer d'arrencada |
+
+El client indica la seva arquitectura amb l'**opció 93**. Amb **classes de client**, Kea dona el
+fitxer adequat a cada equip:
+
+```json
+"client-classes": [
+  { "name": "bios",   "test": "option[93].hex == 0x0000", "boot-file-name": "pxelinux.0" },
+  { "name": "uefi64", "test": "option[93].hex == 0x0007", "boot-file-name": "bootx64.efi" }
+]
+```
+
+### Opcions per a telèfons IP
+
+Els telèfons IP Cisco busquen el servidor TFTP on hi ha la seva configuració a l'**opció 150**,
+que Kea no coneix per defecte i s'ha de definir (la fa servir l'[A7](ra7-audio.md)):
+
+```json
+"option-def": [
+  { "name": "cisco-tftp", "code": 150, "type": "ipv4-address", "array": true, "space": "dhcp4" }
+],
+"option-data": [
+  { "name": "cisco-tftp", "data": "192.168.80.30" }
+]
+```
+
 ### Integració amb el DNS dinàmic
 
 Kea pot registrar al DNS els noms dels clients que reben IP (vegeu [RA1 §7](ra1-dns.md#7-dns-dinamic)):
@@ -213,6 +262,7 @@ actualitzacions a BIND signades amb la clau TSIG.
     sudo journalctl -u kea-dhcp4-server -f       # DHCPDISCOVER, DHCPOFFER, ...
     sudo cat /var/lib/kea/kea-leases4.csv        # concessions actives
     sudo tcpdump -ni enp1s0 -vvv port 67 or port 68
+    kea-shell --host 127.0.0.1 --port 8000 --service dhcp4 config-get   # només si l'API de control està activada
     ss -ulpn | grep 67
     ```
 
@@ -234,12 +284,14 @@ Amb **Wireshark** i el filtre `dhcp` es veuen els quatre missatges DORA i les op
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 2.1 Reconeix els mecanismes automatitzats de configuració dels paràmetres de xarxa i els avantatges que proporcionen. | 1 |
 | 2.2 Il·lustra els procediments i les pautes que intervenen en una sol·licitud de configuració dels paràmetres de xarxa. | 2 |
-| 2.3 Instal·la servidors de configuració dels paràmetres de xarxa. | 3 |
+| 2.3* Instal·la servidors de configuració dels paràmetres de xarxa (ISC Kea a Ubuntu Server 26.04). | 3 |
 | 2.4 Prepara el servei per assignar la configuració bàsica als equips d'una xarxa local. | 3 |
 | 2.5 Configura assignacions estàtiques i dinàmiques. | 2, 3 |
-| 2.6 Integra en el servei opcions addicionals de configuració. | 3 |
-| 2.7 Documenta els procediments realitzats. | Informe de la pràctica |
+| 2.6* Integra en el servei opcions addicionals de configuració (arrencada per xarxa PXE: next-server i boot-file-name). | 3 (PXE, modes d'arrencada, telèfons IP, DDNS) |
+| 2.7 Documenta els procediments realitzats. | Informe de la pràctica (D) |

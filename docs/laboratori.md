@@ -1,32 +1,64 @@
-# Laboratori de referència
+# Laboratori
 
-Tots els exemples dels apunts fan servir aquest entorn virtual. El pots muntar amb
-Proxmox VE, KVM/virt-manager, IsardVDI o VirtualBox.
+## L'entorn de les pràctiques
+
+Les pràctiques simulen la infraestructura d'una empresa real amb un **domini propi** registrat pel
+centre a OVH (per exemple `diego.academy`). Una part es fa al laboratori del centre, una part a casa
+(router domèstic, DDNS, servidor web) i una part al núvol (Amazon EC2).
+
+| Element | Què és | Qui el treballa |
+| --- | --- | --- |
+| Proxmox VE i IsardVDI | Virtualització del centre | ASO (0374) |
+| IPFire | Tallafoc amb **zona verda** (xarxa interna) i **zona taronja** (DMZ, serveis publicats) | PAX (0370) |
+| `us1`, `us2` | Ubuntu Server 26.04 LTS: DNS primari/secundari, DHCP (Kea), Apache i Nginx | MP08 |
+| Windows Server 2025 | DNS (subdomini delegat) i IIS | ASO (0374) i MP08 |
+| Zentyal 8.1 (Ubuntu 24.04) | Correu, webmail SOGo, Jabber, controlador de domini, a la zona taronja | MP08 i ASO |
+| FreePBX 17 (Debian 12) | Centraleta de telefonia IP a la zona taronja, amb telèfons Cisco | MP08 i PAX |
+| Amazon EC2 | Servidor web i SFTP públics | MP08 |
+| Clients | Windows 11, Ubuntu Desktop, portàtils, telèfons IP | — |
 
 ```text
-                 Internet
-                    │
-             ┌──────┴──────┐
-             │  Tallafoc   │  (IPFire / NAT de l'hipervisor)
-             └──────┬──────┘
-                    │  192.168.80.0/24  ·  domini asix2.lan
-   ┌────────────┬───┴────────┬──────────────┐
-   │            │            │              │
- us1          us2          alma1          client
- .10          .11          .12            DHCP
- Ubuntu 26.04 Ubuntu 26.04 AlmaLinux 10   Ubuntu Desktop / Windows 11
- DNS mestre   DNS esclau   DNS esclau,
- DHCP, web    web, correu  pràctiques RH
+                     Internet ── DNS del professorat · registrador OVH · Amazon EC2 · casa (DDNS)
+                        │
+                 ┌──────┴──────┐
+                 │   IPFire    │
+                 └──┬───────┬──┘
+     zona verda     │       │     zona taronja (DMZ)
+  ┌─────────────────┴┐     ┌┴─────────────────────────┐
+  │ us1  DNS primari │     │ Zentyal 8.1  correu, XMPP│
+  │      Kea, Apache │     │ FreePBX 17   VoIP        │
+  │ us2  DNS secund. │     └──────────────────────────┘
+  │      Nginx       │
+  │ Windows Server   │
+  │ clients          │
+  └──────────────────┘
 ```
 
-| Màquina | IP | Rols principals |
-| --- | --- | --- |
-| `us1.asix2.lan` | 192.168.80.10 | DNS mestre, DHCP (Kea), Apache |
-| `us2.asix2.lan` | 192.168.80.11 | DNS esclau, Nginx, correu, missatgeria |
-| `alma1.asix2.lan` | 192.168.80.12 | Repetició de les pràctiques a la família Red Hat |
-| `client` | per DHCP | Clients gràfics (navegador, Thunderbird, VLC, OBS…) |
+Zentyal i FreePBX van en màquines virtuals pròpies perquè depenen d'una versió concreta del
+sistema (Ubuntu 24.04 i Debian 12). La seguretat dels serveis la treballa també el mòdul C037 i
+l'auditoria, el C038, a partir de la infraestructura que munta l'MP08.
 
-## Diferències bàsiques Ubuntu ↔ AlmaLinux
+## Laboratori dels exemples
+
+Perquè els exemples siguin reproduïbles, els apunts fan servir aquest laboratori mínim.
+**A les pràctiques, canvia `asix2.lan` pel teu domini propi i les IP per les del teu esquema.**
+
+```text
+   xarxa interna 192.168.80.0/24 · domini de proves asix2.lan
+   ┌────────────┬────────────┬──────────────┬──────────────┐
+ us1 .10      us2 .11      alma1 .12       client (DHCP)
+ Ubuntu 26.04 Ubuntu 26.04 AlmaLinux 10    Ubuntu Desktop / Windows 11
+                           (opcional)
+```
+
+| Màquina | IP | Rols als exemples |
+| --- | --- | --- |
+| `us1.asix2.lan` | 192.168.80.10 | DNS primari, DHCP (Kea), Apache, Icecast, MediaMTX |
+| `us2.asix2.lan` | 192.168.80.11 | DNS secundari, Nginx, correu i missatgeria (equivalent manual de Zentyal) |
+| `alma1.asix2.lan` | 192.168.80.12 | **Ampliació opcional**: repetir pràctiques a la família Red Hat |
+| `gw` | 192.168.80.1 | Porta d'enllaç (IPFire) |
+
+## Diferències bàsiques Ubuntu ↔ AlmaLinux (ampliació)
 
 | Tasca | Ubuntu 26.04 | AlmaLinux 10 |
 | --- | --- | --- |
@@ -61,7 +93,7 @@ Proxmox VE, KVM/virt-manager, IsardVDI o VirtualBox.
     sudo netplan try      # aplica i torna enrere si perds la connexió
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo nmcli con mod enp1s0 ipv4.method manual \
@@ -81,7 +113,7 @@ Proxmox VE, KVM/virt-manager, IsardVDI o VirtualBox.
     sudo ufw status verbose
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo firewall-cmd --permanent --add-service=dns

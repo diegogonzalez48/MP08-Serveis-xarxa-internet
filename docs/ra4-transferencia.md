@@ -2,6 +2,12 @@
 
 > **RA4.** Administra serveis de transferència de fitxers assegurant i limitant l'accés a la informació.
 
+!!! abstract "A4 · Transferència segura de fitxers (5 h)"
+    - **Pt4.1** SFTP engabiat a Amazon per a dos usuaris (`Match Group`, `ChrootDirectory`, `internal-sftp`) amb accés als seus llocs virtuals.
+    - **Pt4.2** vsftpd amb FTPS: usuaris locals engabiats, anònim de només lectura, rang passiu, quotes i captura dels modes actiu i passiu.
+    - **Pt4.3** Proves amb `sftp`, `lftp`, FileZilla i WinSCP, i amb un client web (SFTPGo o WebDAV).
+    - **Q2 i PP2** Qüestionari i prova pràctica del bloc RA3-RA4.
+
 ## 1. Utilitat i protocols
 
 Un servei de transferència de fitxers permet **pujar i descarregar fitxers** d'un servidor remot:
@@ -117,6 +123,11 @@ Match Group sftponly
 sudo sshd -t && sudo systemctl reload ssh      # sshd a AlmaLinux
 ```
 
+!!! note "SFTP a Amazon EC2"
+    El **grup de seguretat** de la instància ha de permetre el port 22, idealment només des de les
+    IP conegudes. Per publicar fitxers en un lloc virtual, el directori del lloc pot quedar dins de la
+    gàbia (per exemple, `/home/pere/web` com a `DocumentRoot`, propietat de `pere`).
+
 `ChrootDirectory` exigeix que el directori i tots els seus pares siguin propietat de `root` i no
 modificables per altres; si no, la connexió es tanca. Per a més seguretat, autenticació amb
 **claus** (`ssh-keygen`, `ssh-copy-id`) en lloc de contrasenya.
@@ -131,7 +142,7 @@ modificables per altres; si no, la connexió es tanca. Per a més seguretat, aut
     sudo ufw allow 21/tcp && sudo ufw allow 40000:40100/tcp
     ```
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo dnf install vsftpd
@@ -292,14 +303,16 @@ les credencials.
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 4.1 Estableix la utilitat i el mode d'operació del servei de transferència de fitxers. | 1, 2 |
-| 4.2 Instal·la i configura servidors de transferència de fitxers. | 4 (SFTP), 5 (FTP) |
+| 4.2* Instal·la i configura servidors de transferència de fitxers (OpenSSH amb SFTP i vsftpd amb FTPS). | 4 (SFTP), 5 (FTP i FTPS) |
 | 4.3 Crea usuaris i grups per a l'accés remot al servidor. | 3, 4, 5 |
-| 4.4 Configura l'accés anònim. | 3, 4 |
-| 4.5 Estableix limitacions en els diferents modes d'accés. | 3, 4 |
+| 4.4 Configura l'accés anònim. | 3, 5 |
+| 4.5* Estableix limitacions en els diferents modes d'accés (engabiament i quotes). | 3, 4, 5 |
 | 4.6 Comprova l'accés al servidor, tant en manera activa com en manera passiva. | 2, 6 |
 | 4.7 Realitza proves amb clients en línia d'ordres i amb clients en manera gràfica. | 6 |
-| 4.8 Utilitza el navegador com a client del servei de transferència de fitxers. | 6 |
-| 4.9 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús del servei. | Informe de la pràctica |
+| 4.8* Utilitza el navegador com a client del servei de transferència de fitxers (client web SFTP o WebDAV, atès que els navegadors no suporten ftp://). | 6 |
+| 4.9 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús del servei. | Informe de la pràctica (D) |

@@ -2,6 +2,13 @@
 
 > **RA1.** Administra serveis de resolució de noms, analitzant-los i garantint la seguretat del servei.
 
+!!! abstract "A1 · Servei DNS amb domini propi (12 h)"
+    - **Pt1.1** Primari BIND 9 a `us1` amb les zones directa i inversa del domini propi i tots els equips del projecte.
+    - **Pt1.2** Reexpedidors (DNS del centre `172.30.5.6` i `8.8.8.8`), memòria cau i secundari a `us2` amb transferència protegida amb TSIG.
+    - **Pt1.3** Delegació del subdomini `windows.<domini>` al DNS de Windows Server i proves des dels clients.
+    - **Pt1.4** Registres d'Internet del domini (`casa`, `amazon`, `amazon6`) i DNS dinàmic: router domèstic, no-ip i script per l'API del registrador.
+    - **D1** Documentació en Markdown al repositori Git.
+
 ## 1. Per què cal resoldre noms
 
 Els equips es comuniquen amb adreces IP (`192.168.80.10`, `2001:db8::10`), però les persones
@@ -131,7 +138,7 @@ també es desen, durant el temps indicat al darrer camp del registre `SOA`.
 
     Fitxers: `/etc/bind/named.conf.options`, `/etc/bind/named.conf.local`, zones a `/var/lib/bind/` o `/etc/bind/`.
 
-=== "AlmaLinux 10"
+=== "AlmaLinux 10 (ampliació)"
 
     ```bash
     sudo dnf install bind bind-utils
@@ -155,7 +162,7 @@ options {
     allow-query { any; };          // les zones pròpies, per a tothom
     allow-transfer { none; };      // per defecte, cap transferència
 
-    forwarders { 1.1.1.1; 9.9.9.9; };  // reexpedidors
+    forwarders { 172.30.5.6; 8.8.8.8; };  // reexpedidors: DNS del centre i un DNS públic
     forward first;                 // si no responen, resol des de l'arrel
 
     dnssec-validation auto;
@@ -275,6 +282,30 @@ A AlmaLinux, el secundari desa les zones a `/var/named/slaves/` (directori on SE
     server 192.168.80.10 { keys { xfer-key; }; };
     ```
 
+### Delegació d'un subdomini
+
+Delegar vol dir que una altra organització o servidor administra una branca del domini. A la zona
+pare només es posen els registres `NS` del subdomini i, si el servidor és dins del mateix subdomini,
+un registre `A` de **cola** (*glue*) perquè es pugui trobar:
+
+```dns title="A db.asix2.lan (us1): delegació a Windows Server"
+windows      IN  NS  ws1.windows.asix2.lan.
+ws1.windows  IN  A   192.168.80.20      ; registre de cola
+```
+
+Al Windows Server es crea la zona primària `windows.asix2.lan` (Administrador de DNS →
+*Zona nova*, o amb PowerShell):
+
+```powershell
+Add-DnsServerPrimaryZone -Name "windows.asix2.lan" -ZoneFile "windows.asix2.lan.dns"
+Add-DnsServerResourceRecordA -ZoneName "windows.asix2.lan" -Name "wc1" -IPv4Address "192.168.80.21"
+```
+
+```bash
+dig @192.168.80.10 wc1.windows.asix2.lan      # us1 segueix la delegació i respon
+dig @192.168.80.10 windows.asix2.lan NS
+```
+
 ## 7. DNS dinàmic
 
 Quan les IP canvien (clients per DHCP, connexió domèstica amb IP pública dinàmica), els registres
@@ -300,9 +331,30 @@ EOF
     sense congelar-la: `sudo rndc freeze asix2.lan` → edita → `sudo rndc thaw asix2.lan`.
     A Ubuntu, posa aquestes zones a `/var/lib/bind/`, on AppArmor permet escriure.
 
-**DNS dinàmic extern (DDNS).** Serveis com DuckDNS, No-IP o l'API d'OVH associen un nom a la IP
-pública canviant d'un router domèstic. Un client (al router o amb `ddclient`) avisa el proveïdor
-quan la IP canvia.
+**DNS dinàmic extern (DDNS).** Una connexió domèstica sol tenir una IP pública que canvia. Un
+client (al router o en un equip de casa) avisa el proveïdor de DNS quan canvia, i el nom continua
+apuntant a casa. Tres maneres de fer-ho, de més senzilla a més flexible:
+
+1. **Router domèstic + servei gratuït** (no-ip, DuckDNS): el router actualitza `elteunom.ddns.net` i
+   al domini propi s'hi posa un àlies: `casa IN CNAME elteunom.ddns.net.`
+2. **DynHost del registrador** (OVH): un nom del domini propi s'actualitza amb una petició HTTP
+   autenticada (protocol compatible amb DynDNS, també amb `ddclient`).
+3. **API del registrador**: un script crea o modifica qualsevol registre (`A`, `AAAA`) i es
+   programa amb `cron` o un temporitzador de systemd.
+
+```bash title="actualitza-casa.sh (esquema amb DynHost; comprova la URL i l'usuari a la documentació d'OVH)"
+#!/bin/sh
+IP=$(curl -s https://ifconfig.me)
+curl -s -u "$DYNHOST_USER:$DYNHOST_PASS" \
+  "https://www.ovh.com/nic/update?system=dyndns&hostname=casa.elteudomini.cat&myip=$IP"
+```
+
+Per a la instància d'Amazon, els registres `amazon` (`A`) i `amazon6` (`AAAA`) apunten a la IP
+elàstica de la instància; si no és elàstica, cal actualitzar-los igual que `casa`.
+
+!!! warning "Credencials"
+    Les claus de l'API o de DynHost no es pugen mai al repositori Git: es guarden en un fitxer amb
+    permisos `600` o en variables d'entorn.
 
 ## 8. Seguretat del servei
 
@@ -363,15 +415,17 @@ A Windows: `nslookup www.asix2.lan 192.168.80.10` i `Resolve-DnsName www.asix2.l
 
 ## Criteris d'avaluació treballats
 
+Els criteris amb asterisc (*) estan contextualitzats o afegits a la programació; entre parèntesis, com es concreten a les pràctiques.
+
 | Criteri | Apartat |
 | --- | --- |
 | 1.1 Identifica i descriu escenaris en els quals sorgeix la necessitat d'un servei de resolució de noms. | 1 |
 | 1.2 Classifica els principals mecanismes de resolució de noms. | 2 |
 | 1.3 Descriu l'estructura, la nomenclatura i la funcionalitat dels sistemes de noms jeràrquics. | 3, 4 |
-| 1.4 Instal·la i configura serveis jeràrquics de resolució de noms. | 5 |
-| 1.5 Prepara el servei per reexpedir consultes de recursos externs a un altre servidor de noms. | 5 |
+| 1.4* Instal·la i configura serveis jeràrquics de resolució de noms (BIND 9 a Ubuntu Server 26.04 amb el domini propi, primari a us1 i secundari a us2). | 5 |
+| 1.5* Prepara el servei per reexpedir consultes de recursos externs a un altre servidor de noms (DNS del centre i DNS públics). | 5 |
 | 1.6 Prepara el servei per emmagatzemar i distribuir les respostes procedents d'altres servidors. | 3, 5 |
-| 1.7 Afegeix registres de noms corresponents a una zona nova, amb opcions relatives a servidors de correu i àlies. | 4, 5 |
-| 1.8 Implementa solucions de servidors de noms en adreces IP dinàmiques. | 7 |
+| 1.7* Afegeix registres de noms corresponents a una zona nova, amb opcions relatives a servidors de correu i àlies (i delega subdominis a Windows Server). | 4, 5, 6 |
+| 1.8* Implementa solucions de servidors de noms en adreces IP dinàmiques (DDNS al router domèstic i API del registrador). | 7 |
 | 1.9 Realitza transferències de zona entre dos o més servidors. | 6 |
-| 1.10 Documenta els procediments d'instal·lació i configuració. | Informe de la pràctica |
+| 1.10 Documenta els procediments d'instal·lació i configuració. | Informe de la pràctica (D) |
