@@ -19,6 +19,18 @@
 - AlmaLinux Wiki: <https://wiki.almalinux.org/>
 - Red Hat Enterprise Linux 10 documentation (compatible amb AlmaLinux 10): <https://docs.redhat.com/>
 
+## Guies d'Ubuntu i de Red Hat per RA
+
+| RA | Ubuntu Server | Red Hat Enterprise Linux 10 |
+| --- | --- | --- |
+| RA1 | [Install DNS](https://ubuntu.com/server/docs/how-to/networking/install-dns/) | [Managing networking infrastructure services](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/managing_networking_infrastructure_services/index) |
+| RA2 | [About DHCP](https://ubuntu.com/server/docs/explanation/networking/about-dhcp/) | [Providing DHCP services](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/managing_networking_infrastructure_services/providing-dhcp-services) |
+| RA3 | [Introduction to web servers](https://ubuntu.com/server/docs/explanation/intro-to/web-servers/) | [Deploying web servers and reverse proxies](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/deploying_web_servers_and_reverse_proxies/index) |
+| RA4 | [OpenSSH server](https://ubuntu.com/server/docs/how-to/security/openssh-server/#openssh-server) · [FTP](https://ubuntu.com/server/docs/how-to/networking/ftp/) | [Securing networks](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html-single/securing_networks/index) |
+| RA5 | [Mail services](https://ubuntu.com/server/docs/how-to/mail-services/) | — |
+
+Comparativa FTPS, FTPES i SFTP: <https://www.redeszone.net/tutoriales/servidores/ftps-ftpes-sftp-caracteristicas-diferencias/>
+
 ## Documentació dels serveis
 
 | RA | Servei | Documentació |

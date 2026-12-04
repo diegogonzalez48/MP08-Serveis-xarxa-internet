@@ -365,13 +365,13 @@ A Windows: `nslookup www.asix2.lan 192.168.80.10` i `Resolve-DnsName www.asix2.l
 
 | Criteri | Apartat |
 | --- | --- |
-| 1.1 Escenaris que requereixen resolució de noms | 1 |
-| 1.2 Mecanismes de resolució de noms | 2 |
-| 1.3 Estructura, nomenclatura i funcionalitat dels sistemes jeràrquics | 3, 4 |
-| 1.4 Instal·lació i configuració de serveis jeràrquics | 5 |
-| 1.5 Reexpedició de consultes | 5 (opcions) |
-| 1.6 Emmagatzematge i distribució de respostes (caché) | 3, 5 |
-| 1.7 Registres d'una zona nova, amb correu i àlies | 4, 5 |
-| 1.8 Servidors de noms amb adreces IP dinàmiques | 7 |
-| 1.9 Transferències de zona | 6 |
-| 1.10 Documentació | Informe de la pràctica |
+| 1.1 Identifica i descriu escenaris en els quals sorgeix la necessitat d'un servei de resolució de noms. | 1 |
+| 1.2 Classifica els principals mecanismes de resolució de noms. | 2 |
+| 1.3 Descriu l'estructura, la nomenclatura i la funcionalitat dels sistemes de noms jeràrquics. | 3, 4 |
+| 1.4 Instal·la i configura serveis jeràrquics de resolució de noms. | 5 |
+| 1.5 Prepara el servei per reexpedir consultes de recursos externs a un altre servidor de noms. | 5 |
+| 1.6 Prepara el servei per emmagatzemar i distribuir les respostes procedents d'altres servidors. | 3, 5 |
+| 1.7 Afegeix registres de noms corresponents a una zona nova, amb opcions relatives a servidors de correu i àlies. | 4, 5 |
+| 1.8 Implementa solucions de servidors de noms en adreces IP dinàmiques. | 7 |
+| 1.9 Realitza transferències de zona entre dos o més servidors. | 6 |
+| 1.10 Documenta els procediments d'instal·lació i configuració. | Informe de la pràctica |

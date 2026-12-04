@@ -236,10 +236,10 @@ Amb **Wireshark** i el filtre `dhcp` es veuen els quatre missatges DORA i les op
 
 | Criteri | Apartat |
 | --- | --- |
-| 2.1 Mecanismes automatitzats de configuració | 1 |
-| 2.2 Funcionament del DHCP | 2 |
-| 2.3 Instal·lació del servidor | 3 |
-| 2.4 Assignació de la configuració bàsica als equips | 3 |
-| 2.5 Assignacions estàtiques i dinàmiques | 2, 3 |
-| 2.6 Opcions addicionals de configuració | 3 (PXE, DDNS) |
-| 2.7 Documentació | Informe de la pràctica |
+| 2.1 Reconeix els mecanismes automatitzats de configuració dels paràmetres de xarxa i els avantatges que proporcionen. | 1 |
+| 2.2 Il·lustra els procediments i les pautes que intervenen en una sol·licitud de configuració dels paràmetres de xarxa. | 2 |
+| 2.3 Instal·la servidors de configuració dels paràmetres de xarxa. | 3 |
+| 2.4 Prepara el servei per assignar la configuració bàsica als equips d'una xarxa local. | 3 |
+| 2.5 Configura assignacions estàtiques i dinàmiques. | 2, 3 |
+| 2.6 Integra en el servei opcions addicionals de configuració. | 3 |
+| 2.7 Documenta els procediments realitzats. | Informe de la pràctica |

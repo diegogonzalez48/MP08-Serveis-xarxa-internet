@@ -356,6 +356,26 @@ Tipus de certificat:
     Cal un domini públic que apunti al servidor i el port 80 accessible (repte HTTP-01), o
     accés a l'API del DNS (repte DNS-01, necessari per a certificats comodí `*.domini`).
 
+### Servidors de certificats (CA pròpia)
+
+Una organització pot tenir la seva pròpia **autoritat de certificació** per emetre certificats als
+seus servidors interns. El certificat arrel de la CA s'instal·la als equips de l'organització
+(per GPO a Windows, a `/usr/local/share/ca-certificates/` + `update-ca-certificates` a Ubuntu, o a
+`/etc/pki/ca-trust/source/anchors/` + `update-ca-trust` a AlmaLinux) i així els navegadors hi confien.
+
+```bash
+# CA mínima amb OpenSSL (laboratori)
+openssl req -x509 -new -nodes -newkey rsa:4096 -days 3650 \
+  -keyout ca.key -out ca.crt -subj "/CN=CA ASIX2"
+openssl req -new -nodes -newkey rsa:2048 -keyout web.key -out web.csr \
+  -subj "/CN=intranet.asix2.lan" -addext "subjectAltName=DNS:intranet.asix2.lan"
+openssl x509 -req -in web.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 397 \
+  -copy_extensions copy -out web.crt
+```
+
+En producció es fan servir eines com **step-ca** (amb ACME, com Let's Encrypt però intern),
+Active Directory Certificate Services o EJBCA.
+
 ### Assegurar la comunicació
 
 ```apache
@@ -425,6 +445,30 @@ sudo goaccess /var/log/apache2/access.log --log-format=COMBINED -o /var/www/html
 Els registres es roten automàticament amb **logrotate** (`/etc/logrotate.d/apache2`).
 El registre d'errors (`error.log`) és el primer lloc on mirar quan una pàgina dona `500` o `403`.
 
+## 9. Navegadors web
+
+El navegador és el client del servei. Paràmetres d'aparença i d'ús que cal conèixer:
+
+| Paràmetre | On es configura | Per a què |
+| --- | --- | --- |
+| Pàgina d'inici, motor de cerca, idioma | Configuració general | L'idioma s'envia al servidor amb la capçalera `Accept-Language` |
+| Aparença: tema, mida de lletra, zoom | Configuració → Aparença | Accessibilitat |
+| Servidor intermediari (proxy) | Configuració de xarxa o del sistema | Accés a través del proxy de l'empresa |
+| Galetes (*cookies*) i dades de llocs | Privadesa i seguretat | Sessions; esborrar-les per provar un inici de sessió |
+| Memòria cau | Privadesa → Esborrar dades | Veure canvis del servidor; `Ctrl+Maj+R` recarrega sense cau |
+| Certificats | Privadesa i seguretat → Certificats | Importar la CA pròpia, veure la cadena d'un lloc |
+| Permisos de llocs | Icona del cadenat | Càmera, micròfon (videoconferència), notificacions |
+| DNS segur (DoH) | Privadesa i seguretat | Pot saltar-se el DNS intern: cal desactivar-lo o definir-lo per política |
+| Polítiques d'empresa | `about:policies` (Firefox), `chrome://policy` | Configuració centralitzada |
+
+**Eines per a desenvolupadors (`F12`)**, imprescindibles per diagnosticar el servidor:
+
+- **Xarxa**: cada petició amb el mètode, el codi d'estat, les capçaleres, la mida i el temps.
+  Permet comprovar redireccions, la compressió, la memòria cau i la versió d'HTTP.
+- **Seguretat**: protocol TLS, certificat i errors de contingut mixt.
+- **Consola**: errors de JavaScript i de polítiques de seguretat (CSP).
+- **Emmagatzematge**: galetes i dades locals del lloc.
+
 ## Autoavaluació
 
 ??? question "Com sap Apache quin lloc virtual ha de servir si tots comparteixen IP i port?"
@@ -443,13 +487,13 @@ El registre d'errors (`error.log`) és el primer lloc on mirar quan una pàgina 
 
 | Criteri | Apartat |
 | --- | --- |
-| 3.1 Fonaments i protocols del servidor web | 1 |
-| 3.2 Instal·lació i configuració de servidors web | 2 |
-| 3.3 Ampliació de la funcionalitat amb mòduls | 3 |
-| 3.4 Creació i configuració de llocs virtuals | 4 |
-| 3.5 Mecanismes d'autenticació i control d'accés | 5 |
-| 3.6 Obtenció i instal·lació de certificats digitals | 6 |
-| 3.7 Mecanismes per assegurar la comunicació client-servidor | 6 |
-| 3.8 Proves de monitorització del servei | 7 |
-| 3.9 Anàlisi dels registres: estadístiques i incidències | 8 |
-| 3.10 Documentació | Informe de la pràctica |
+| 3.1 Descriu els fonaments i protocols en els quals es basa el funcionament d'un servidor web. | 1 |
+| 3.2 Instal·la i configura servidors web. | 2 |
+| 3.3 Amplia la funcionalitat del servidor mitjançant l'activació i configuració de mòduls. | 3 |
+| 3.4 Crea i configura llocs web virtuals. | 4 |
+| 3.5 Configura els mecanismes d'autenticació i control d'accés del servidor. | 5 |
+| 3.6 Obté i instal·la certificats digitals. | 6 |
+| 3.7 Estableix mecanismes per assegurar les comunicacions entre el client i el servidor. | 6 |
+| 3.8 Realitza proves de monitoratge del servei. | 7, 9 (eines del navegador) |
+| 3.9 Analitza els registres del servei per a l'elaboració d'estadístiques i la resolució d'incidències. | 8 |
+| 3.10 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús del servei. | Informe de la pràctica |

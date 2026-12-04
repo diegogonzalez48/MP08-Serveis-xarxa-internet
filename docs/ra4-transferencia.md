@@ -63,7 +63,65 @@ Limitacions habituals:
 - Quotes de disc, nombre màxim de connexions per IP i ample de banda.
 - Permisos de només lectura, o directori de pujada sense llistat (*incoming*).
 
-## 4. Servidor FTP: vsftpd
+### Permisos i quotes
+
+Els permisos del sistema de fitxers manen sobre el que digui el servidor: un usuari amb
+`write_enable=YES` no pot escriure en un directori sense permís d'escriptura.
+
+| Permís | Fitxer | Directori |
+| --- | --- | --- |
+| `r` (4) | Llegir / descarregar | Llistar el contingut |
+| `w` (2) | Modificar | Crear, esborrar i reanomenar fitxers |
+| `x` (1) | Executar | Entrar-hi (`cd`) |
+
+L'`umask` del servidor (`local_umask=022`) decideix els permisos dels fitxers pujats
+(`666 − 022 = 644`). Per a carpetes compartides, el bit setgid i les **ACL**
+(`setfacl -m g:projecte:rwx /srv/ftp/projecte`).
+
+Les **quotes de disc** limiten l'espai de cada usuari o grup:
+
+```bash
+sudo apt install quota                       # AlmaLinux: sudo dnf install quota
+# a /etc/fstab, opcions usrquota,grpquota a la partició de /srv (en XFS: uquota,gquota)
+sudo mount -o remount /srv
+sudo quotacheck -cugm /srv && sudo quotaon /srv       # en ext4
+sudo setquota -u anna 900000 1000000 0 0 /srv         # límit tou ~900 MB, dur ~1 GB (blocs d'1 KB)
+sudo repquota -s /srv                                 # informe d'ús
+```
+
+Quan l'usuari arriba al límit dur, el servidor respon amb un error en pujar (`552` a FTP).
+
+## 4. SFTP amb OpenSSH (mètode recomanat)
+
+SFTP ja ve amb el servidor SSH. Per tenir usuaris que **només** puguin fer SFTP, engabiats:
+
+```bash
+sudo groupadd sftponly
+sudo useradd -m -G sftponly -s /usr/sbin/nologin pere && sudo passwd pere
+sudo chown root:root /home/pere && sudo chmod 755 /home/pere
+sudo mkdir /home/pere/pujades && sudo chown pere: /home/pere/pujades
+```
+
+```text title="/etc/ssh/sshd_config.d/50-sftp.conf"
+Subsystem sftp internal-sftp
+
+Match Group sftponly
+    ChrootDirectory %h
+    ForceCommand internal-sftp
+    AllowTcpForwarding no
+    X11Forwarding no
+    PasswordAuthentication yes
+```
+
+```bash
+sudo sshd -t && sudo systemctl reload ssh      # sshd a AlmaLinux
+```
+
+`ChrootDirectory` exigeix que el directori i tots els seus pares siguin propietat de `root` i no
+modificables per altres; si no, la connexió es tanca. Per a més seguretat, autenticació amb
+**claus** (`ssh-keygen`, `ssh-copy-id`) en lloc de contrasenya.
+
+## 5. Servidor FTP: vsftpd (mètode antic)
 
 === "Ubuntu 26.04"
 
@@ -162,36 +220,6 @@ allow_anon_ssl=NO
 ssl_tlsv1_2=YES
 ```
 
-## 5. SFTP amb OpenSSH
-
-SFTP ja ve amb el servidor SSH. Per tenir usuaris que **només** puguin fer SFTP, engabiats:
-
-```bash
-sudo groupadd sftponly
-sudo useradd -m -G sftponly -s /usr/sbin/nologin pere && sudo passwd pere
-sudo chown root:root /home/pere && sudo chmod 755 /home/pere
-sudo mkdir /home/pere/pujades && sudo chown pere: /home/pere/pujades
-```
-
-```text title="/etc/ssh/sshd_config.d/50-sftp.conf"
-Subsystem sftp internal-sftp
-
-Match Group sftponly
-    ChrootDirectory %h
-    ForceCommand internal-sftp
-    AllowTcpForwarding no
-    X11Forwarding no
-    PasswordAuthentication yes
-```
-
-```bash
-sudo sshd -t && sudo systemctl reload ssh      # sshd a AlmaLinux
-```
-
-`ChrootDirectory` exigeix que el directori i tots els seus pares siguin propietat de `root` i no
-modificables per altres; si no, la connexió es tanca. Per a més seguretat, autenticació amb
-**claus** (`ssh-keygen`, `ssh-copy-id`) en lloc de contrasenya.
-
 ## 6. Clients
 
 === "Línia d'ordres"
@@ -266,12 +294,12 @@ les credencials.
 
 | Criteri | Apartat |
 | --- | --- |
-| 4.1 Utilitat i mode d'operació del servei | 1, 2 |
-| 4.2 Instal·lació i configuració del servidor | 4, 5 |
-| 4.3 Usuaris i grups per a l'accés remot | 3, 4, 5 |
-| 4.4 Accés anònim | 3, 4 |
-| 4.5 Límits en els diferents modes d'accés | 3, 4 |
-| 4.6 Accés en mode actiu i passiu | 2, 6 |
-| 4.7 Proves amb clients de línia d'ordres i gràfics | 6 |
-| 4.8 Navegador com a client del servei | 6 |
-| 4.9 Documentació | Informe de la pràctica |
+| 4.1 Estableix la utilitat i el mode d'operació del servei de transferència de fitxers. | 1, 2 |
+| 4.2 Instal·la i configura servidors de transferència de fitxers. | 4 (SFTP), 5 (FTP) |
+| 4.3 Crea usuaris i grups per a l'accés remot al servidor. | 3, 4, 5 |
+| 4.4 Configura l'accés anònim. | 3, 4 |
+| 4.5 Estableix limitacions en els diferents modes d'accés. | 3, 4 |
+| 4.6 Comprova l'accés al servidor, tant en manera activa com en manera passiva. | 2, 6 |
+| 4.7 Realitza proves amb clients en línia d'ordres i amb clients en manera gràfica. | 6 |
+| 4.8 Utilitza el navegador com a client del servei de transferència de fitxers. | 6 |
+| 4.9 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús del servei. | Informe de la pràctica |
