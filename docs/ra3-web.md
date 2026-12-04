@@ -1,0 +1,455 @@
+# RA3 · Servidors web
+
+> **RA3.** Administra servidors web aplicant criteris de configuració i assegurant el funcionament del servei.
+
+## 1. Fonaments i protocols
+
+El **web** és un sistema client-servidor: el **client** (navegador, `curl`, una app) demana
+**recursos** identificats per una **URL** i el **servidor** els retorna.
+
+```text
+https://www.asix2.lan:443/docs/index.html?lang=ca#apartat2
+└─┬─┘   └─────┬──────┘└┬┘└───────┬──────┘└───┬───┘└───┬───┘
+esquema     host     port      camí        consulta  fragment (no s'envia al servidor)
+```
+
+### HTTP
+
+HTTP és un protocol de text, **sense estat** (cada petició és independent; l'estat es manté amb
+*cookies* o *tokens*).
+
+```http
+GET /index.html HTTP/1.1
+Host: www.asix2.lan
+User-Agent: curl/8.x
+Accept: */*
+
+HTTP/1.1 200 OK
+Date: Fri, 04 Dec 2026 10:00:00 GMT
+Server: Apache
+Content-Type: text/html; charset=UTF-8
+Content-Length: 1234
+
+<!doctype html>...
+```
+
+| Mètode | Ús |
+| --- | --- |
+| `GET` | Obtenir un recurs |
+| `HEAD` | Com GET, però només les capçaleres |
+| `POST` | Enviar dades (formularis) |
+| `PUT` / `PATCH` / `DELETE` | Crear, modificar o esborrar recursos (API REST) |
+| `OPTIONS` | Consultar els mètodes permesos |
+
+| Codi | Classe | Exemples |
+| --- | --- | --- |
+| 1xx | Informatiu | `101 Switching Protocols` (WebSocket) |
+| 2xx | Èxit | `200 OK`, `201 Created`, `204 No Content` |
+| 3xx | Redirecció | `301 Moved Permanently`, `302 Found`, `304 Not Modified` |
+| 4xx | Error del client | `400`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found` |
+| 5xx | Error del servidor | `500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable` |
+
+**Versions.** HTTP/1.1 (connexions persistents, capçalera `Host` obligatòria) · HTTP/2 (binari,
+multiplexació de peticions en una connexió, sempre amb TLS als navegadors) · HTTP/3 (sobre
+**QUIC/UDP 443**, menys latència).
+
+**MIME.** La capçalera `Content-Type` indica el tipus de contingut (`text/html`, `image/png`,
+`application/json`) perquè el client sàpiga com tractar-lo.
+
+### Contingut estàtic i dinàmic
+
+- **Estàtic**: fitxers que el servidor envia tal com són (HTML, CSS, imatges).
+- **Dinàmic**: un programa genera la resposta (PHP, Python, Node.js). El servidor web el crida per
+  **FastCGI** (`php-fpm`), com a mòdul o fent de **proxy invers** cap a l'aplicació.
+
+### Servidors web habituals
+
+| Servidor | Característiques |
+| --- | --- |
+| **Apache HTTP Server** | Modular, configuració distribuïda (`.htaccess`), molt documentat |
+| **Nginx** | Basat en esdeveniments, molt eficient amb moltes connexions, molt usat com a proxy invers |
+| **IIS** | Servidor web de Windows Server, integrat amb Active Directory |
+| Caddy, LiteSpeed, Lighttpd | Alternatives (Caddy obté certificats TLS automàticament) |
+
+## 2. Instal·lació
+
+=== "Ubuntu 26.04 · Apache"
+
+    ```bash
+    sudo apt install apache2
+    sudo ufw allow "Apache Full"        # 80 i 443
+    ```
+
+    | Element | Ruta |
+    | --- | --- |
+    | Configuració principal | `/etc/apache2/apache2.conf` |
+    | Ports | `/etc/apache2/ports.conf` |
+    | Llocs | `/etc/apache2/sites-available/` → `a2ensite` / `a2dissite` |
+    | Mòduls | `/etc/apache2/mods-available/` → `a2enmod` / `a2dismod` |
+    | Arrel per defecte | `/var/www/html` |
+    | Registres | `/var/log/apache2/access.log`, `error.log` |
+    | Usuari del procés | `www-data` |
+
+=== "AlmaLinux 10 · Apache"
+
+    ```bash
+    sudo dnf install httpd mod_ssl
+    sudo systemctl enable --now httpd
+    sudo firewall-cmd --permanent --add-service={http,https} && sudo firewall-cmd --reload
+    ```
+
+    | Element | Ruta |
+    | --- | --- |
+    | Configuració principal | `/etc/httpd/conf/httpd.conf` |
+    | Configuracions addicionals | `/etc/httpd/conf.d/*.conf` (no hi ha `a2ensite`) |
+    | Mòduls | `/etc/httpd/conf.modules.d/` |
+    | Arrel per defecte | `/var/www/html` |
+    | Registres | `/var/log/httpd/` |
+    | Usuari del procés | `apache` |
+
+=== "Nginx (totes dues)"
+
+    ```bash
+    sudo apt install nginx        # Ubuntu
+    sudo dnf install nginx        # AlmaLinux
+    sudo systemctl enable --now nginx
+    ```
+
+    Configuració a `/etc/nginx/nginx.conf`; llocs a `/etc/nginx/sites-available/` (Ubuntu) o
+    `/etc/nginx/conf.d/*.conf` (AlmaLinux).
+
+!!! tip "Comprova sempre la sintaxi abans de recarregar"
+    `sudo apachectl configtest` · `sudo nginx -t` · després `sudo systemctl reload apache2|httpd|nginx`.
+
+## 3. Mòduls i contingut dinàmic
+
+Apache s'amplia amb mòduls:
+
+| Mòdul | Funció |
+| --- | --- |
+| `mod_ssl` | HTTPS |
+| `mod_rewrite` | Reescriptura d'URL i redireccions |
+| `mod_headers` | Afegir o modificar capçaleres |
+| `mod_proxy`, `mod_proxy_http`, `mod_proxy_fcgi` | Proxy invers i connexió amb PHP-FPM |
+| `mod_auth_basic`, `mod_auth_digest`, `mod_authnz_ldap` | Autenticació |
+| `mod_status`, `mod_info` | Estat i configuració del servidor |
+| `mod_userdir` | Pàgines personals `~usuari` |
+| `mod_http2` | HTTP/2 |
+
+**MPM** (*Multi-Processing Module*): Apache fa servir `event` per defecte. Per executar PHP es
+recomana **PHP-FPM** en lloc de `mod_php`:
+
+=== "Ubuntu 26.04"
+
+    ```bash
+    sudo apt install php-fpm
+    sudo a2enmod proxy_fcgi setenvif
+    sudo a2enconf php8.5-fpm        # la versió depèn del paquet instal·lat
+    sudo systemctl reload apache2
+    echo '<?php phpinfo();' | sudo tee /var/www/html/info.php   # esborra-ho després de provar
+    ```
+
+=== "AlmaLinux 10"
+
+    ```bash
+    sudo dnf install php php-fpm
+    sudo systemctl enable --now php-fpm   # httpd ja inclou la configuració a conf.d/php.conf
+    sudo systemctl restart httpd
+    ```
+
+## 4. Llocs virtuals
+
+Un mateix servidor pot servir diversos llocs. Hi ha tres maneres de distingir-los:
+
+| Tipus | Com es distingeixen | Ús |
+| --- | --- | --- |
+| **Basat en nom** | Capçalera `Host` (i SNI amb TLS) | El més habitual: molts dominis en una IP |
+| Basat en IP | IP de destinació | Quan cada lloc té la seva IP |
+| Basat en port | Port de destinació | Serveis interns, administració |
+
+Cal que el nom resolgui a la IP del servidor (registre `A` o `CNAME` al DNS de l'[RA1](ra1-dns.md)).
+
+=== "Apache"
+
+    ```apache title="/etc/apache2/sites-available/intranet.asix2.lan.conf"
+    <VirtualHost *:80>
+        ServerName intranet.asix2.lan
+        ServerAlias intra.asix2.lan
+        DocumentRoot /var/www/intranet
+        ServerAdmin admin@asix2.lan
+
+        <Directory /var/www/intranet>
+            Options -Indexes +FollowSymLinks
+            AllowOverride None
+            Require all granted
+        </Directory>
+
+        ErrorDocument 404 /errors/404.html
+        ErrorLog  ${APACHE_LOG_DIR}/intranet_error.log
+        CustomLog ${APACHE_LOG_DIR}/intranet_access.log combined
+    </VirtualHost>
+    ```
+
+    ```bash
+    sudo mkdir -p /var/www/intranet && echo "Intranet" | sudo tee /var/www/intranet/index.html
+    sudo a2ensite intranet.asix2.lan && sudo systemctl reload apache2
+    ```
+
+    A AlmaLinux el fitxer va a `/etc/httpd/conf.d/intranet.conf` i les variables de registre són rutes completes (`/var/log/httpd/...`).
+
+=== "Nginx"
+
+    ```nginx title="/etc/nginx/sites-available/intranet.asix2.lan"
+    server {
+        listen 80;
+        server_name intranet.asix2.lan intra.asix2.lan;
+        root /var/www/intranet;
+        index index.html index.php;
+
+        access_log /var/log/nginx/intranet_access.log;
+        error_log  /var/log/nginx/intranet_error.log;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+        location ~ \.php$ {
+            include snippets/fastcgi-php.conf;
+            fastcgi_pass unix:/run/php/php-fpm.sock;
+        }
+    }
+    ```
+
+    ```bash
+    sudo ln -s /etc/nginx/sites-available/intranet.asix2.lan /etc/nginx/sites-enabled/
+    sudo nginx -t && sudo systemctl reload nginx
+    ```
+
+**Proxy invers.** Nginx o Apache reben la petició i la passen a una aplicació interna:
+
+```nginx
+location /app/ {
+    proxy_pass http://127.0.0.1:8080/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+## 5. Autenticació i control d'accés
+
+**Control d'accés per origen** (qui pot connectar-se):
+
+```apache
+<Directory /var/www/intranet/admin>
+    Require ip 192.168.80.0/24
+</Directory>
+```
+
+```nginx
+location /admin/ { allow 192.168.80.0/24; deny all; }
+```
+
+**Autenticació d'usuaris:**
+
+| Mètode | Funcionament | Seguretat |
+| --- | --- | --- |
+| **Basic** | Usuari i contrasenya en Base64 a cada petició | Només acceptable sobre HTTPS |
+| **Digest** | Envia un *hash* amb un valor únic (*nonce*) | Millor que Basic sense TLS, però obsolet |
+| LDAP / Active Directory | Valida contra un directori (`mod_authnz_ldap`) | Centralitzat |
+| OAuth 2.0 / OpenID Connect, SAML | Inici de sessió únic amb un proveïdor d'identitat | Aplicacions modernes |
+
+=== "Apache · Basic"
+
+    ```bash
+    sudo htpasswd -c /etc/apache2/.htpasswd anna     # -c només la primera vegada
+    sudo htpasswd /etc/apache2/.htpasswd pere
+    ```
+
+    ```apache
+    <Directory /var/www/intranet/privat>
+        AuthType Basic
+        AuthName "Zona privada"
+        AuthUserFile /etc/apache2/.htpasswd
+        Require valid-user
+    </Directory>
+    ```
+
+=== "Apache · Digest"
+
+    ```bash
+    sudo a2enmod auth_digest
+    sudo htdigest -c /etc/apache2/.htdigest "Zona privada" anna
+    ```
+
+    ```apache
+    <Directory /var/www/intranet/privat>
+        AuthType Digest
+        AuthName "Zona privada"
+        AuthDigestProvider file
+        AuthUserFile /etc/apache2/.htdigest
+        Require valid-user
+    </Directory>
+    ```
+
+=== "Nginx · Basic"
+
+    ```nginx
+    location /privat/ {
+        auth_basic "Zona privada";
+        auth_basic_user_file /etc/nginx/.htpasswd;
+    }
+    ```
+
+Combinar regles amb Apache: `<RequireAll>` (totes) i `<RequireAny>` (qualsevol).
+
+## 6. Certificats digitals i HTTPS
+
+**TLS** xifra la comunicació, garanteix la integritat i autentica el servidor amb un
+**certificat X.509** signat per una **autoritat de certificació (CA)**.
+
+```text
+Client                                     Servidor
+  │── ClientHello (versions, xifratges, SNI) ─►│
+  │◄─ ServerHello + certificat + clau efímera ─│   TLS 1.3: 1 anada i tornada
+  │   verifica el certificat (cadena fins a una CA de confiança, nom, caducitat)
+  │── clau efímera, Finished ─────────────────►│
+  │◄════════ dades xifrades (HTTP) ═══════════►│
+```
+
+Tipus de certificat:
+
+- **Autosignat**: per a proves; el navegador mostra un avís.
+- **CA interna**: l'organització en crea una i la distribueix als seus equips.
+- **CA pública**: Let's Encrypt (gratuïta, protocol **ACME**, 90 dies o menys) o comercials (DV, OV, EV).
+
+=== "Autosignat (laboratori)"
+
+    ```bash
+    sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+      -keyout /etc/ssl/private/intranet.key -out /etc/ssl/certs/intranet.crt \
+      -subj "/CN=intranet.asix2.lan" -addext "subjectAltName=DNS:intranet.asix2.lan"
+    ```
+
+    ```apache
+    <VirtualHost *:443>
+        ServerName intranet.asix2.lan
+        DocumentRoot /var/www/intranet
+        SSLEngine on
+        SSLCertificateFile    /etc/ssl/certs/intranet.crt
+        SSLCertificateKeyFile /etc/ssl/private/intranet.key
+    </VirtualHost>
+    ```
+
+    ```bash
+    sudo a2enmod ssl && sudo systemctl reload apache2
+    ```
+
+=== "Let's Encrypt (domini públic)"
+
+    ```bash
+    sudo apt install certbot python3-certbot-apache      # o python3-certbot-nginx
+    # AlmaLinux: sudo dnf install epel-release && sudo dnf install certbot python3-certbot-apache
+    sudo certbot --apache -d www.elteudomini.cat
+    sudo certbot renew --dry-run                         # la renovació és automàtica (timer)
+    ```
+
+    Cal un domini públic que apunti al servidor i el port 80 accessible (repte HTTP-01), o
+    accés a l'API del DNS (repte DNS-01, necessari per a certificats comodí `*.domini`).
+
+### Assegurar la comunicació
+
+```apache
+# Redirigeix HTTP → HTTPS
+<VirtualHost *:80>
+    ServerName intranet.asix2.lan
+    Redirect permanent / https://intranet.asix2.lan/
+</VirtualHost>
+
+# Dins del VirtualHost *:443
+SSLProtocol -all +TLSv1.2 +TLSv1.3
+Header always set Strict-Transport-Security "max-age=31536000"
+Protocols h2 http/1.1
+```
+
+Altres bones pràctiques: `ServerTokens Prod` i `ServerSignature Off` (Apache) o
+`server_tokens off;` (Nginx) per no revelar la versió; `Options -Indexes`; capçaleres
+`X-Content-Type-Options: nosniff` i `Content-Security-Policy`; un tallafoc d'aplicació (WAF) com
+ModSecurity.
+
+## 7. Monitorització
+
+=== "mod_status (Apache)"
+
+    ```apache
+    <Location "/server-status">
+        SetHandler server-status
+        Require ip 192.168.80.0/24
+    </Location>
+    ExtendedStatus On
+    ```
+
+    `https://servidor/server-status?auto` dona les dades en format llegible per a eines com Zabbix.
+
+=== "stub_status (Nginx)"
+
+    ```nginx
+    location = /nginx_status { stub_status; allow 192.168.80.0/24; deny all; }
+    ```
+
+Proves de càrrega i disponibilitat:
+
+```bash
+ab -n 1000 -c 50 http://intranet.asix2.lan/        # Apache Bench (paquet apache2-utils / httpd-tools)
+curl -o /dev/null -s -w "%{http_code} %{time_total}s\n" https://intranet.asix2.lan/
+```
+
+En producció s'utilitzen eines com **Zabbix**, **Prometheus + Grafana** o Uptime Kuma.
+
+## 8. Registres i estadístiques
+
+El format `combined` d'Apache (i el predeterminat de Nginx) registra:
+
+```text
+192.168.80.105 - anna [04/Dec/2026:10:15:32 +0100] "GET /privat/ HTTP/1.1" 200 5120 "-" "Mozilla/5.0 ..."
+IP client        usuari data i hora                  petició                codi  bytes referent agent
+```
+
+```bash
+sudo tail -f /var/log/apache2/access.log
+awk '{print $1}' /var/log/apache2/access.log | sort | uniq -c | sort -rn | head   # IP que més accedeixen
+awk '{print $9}' /var/log/apache2/access.log | sort | uniq -c                      # codis de resposta
+grep " 404 " /var/log/apache2/access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head
+sudo goaccess /var/log/apache2/access.log --log-format=COMBINED -o /var/www/html/informe.html
+```
+
+Els registres es roten automàticament amb **logrotate** (`/etc/logrotate.d/apache2`).
+El registre d'errors (`error.log`) és el primer lloc on mirar quan una pàgina dona `500` o `403`.
+
+## Autoavaluació
+
+??? question "Com sap Apache quin lloc virtual ha de servir si tots comparteixen IP i port?"
+    Per la capçalera `Host` de la petició HTTP (i, amb HTTPS, per l'extensió SNI del ClientHello).
+
+??? question "Per què l'autenticació Basic sense HTTPS és insegura?"
+    Perquè l'usuari i la contrasenya viatgen codificats en Base64, que no és xifratge: qualsevol que capturi el trànsit els pot llegir.
+
+??? question "Quina diferència hi ha entre un 401 i un 403?"
+    `401` vol dir que cal autenticar-se (o que les credencials no són vàlides); `403` vol dir que el servidor sap qui ets (o no cal saber-ho) però no et deixa accedir al recurs.
+
+??? question "Què comprova un navegador d'un certificat?"
+    Que estigui signat per una cadena fins a una CA de confiança, que el nom (SAN) coincideixi amb el domini, que no hagi caducat i que no estigui revocat.
+
+## Criteris d'avaluació treballats
+
+| Criteri (resum) | Apartat |
+| --- | --- |
+| Fonaments i protocols del servei web | 1 |
+| Instal·lació i configuració del servidor web | 2 |
+| Mòduls i execució de contingut dinàmic | 3 |
+| Llocs virtuals | 4 |
+| Autenticació i control d'accés | 5 |
+| Obtenció i instal·lació de certificats digitals | 6 |
+| Mecanismes per assegurar la comunicació client-servidor | 6 |
+| Proves de monitorització del servei | 7 |
+| Anàlisi dels registres: estadístiques i incidències | 8 |
+| Documentació | Informe de la pràctica |
