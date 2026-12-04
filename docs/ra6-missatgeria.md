@@ -168,7 +168,7 @@ auth "lan" {
 access "lan" {
     users: "<lan>"
     newsgroups: "*"
-    access: RPA          # Read, Post, Authenticated
+    access: RP           # R = llegir, P = publicar (A permetria aprovar articles als grups moderats)
 }
 ```
 
