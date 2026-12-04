@@ -364,12 +364,12 @@ mostren per quins servidors ha passat i si ha superat SPF, DKIM i DMARC. A Thund
 
 | Criteri | Apartat |
 | --- | --- |
-| 5.1 Protocols d'enviament i recollida del correu | 1 |
-| 5.2 Instal·lació i configuració del servidor | 3, 4 |
-| 5.3 Comptes d'usuari i verificació de l'accés | 2, 3, 9 |
-| 5.4 Mètodes per impedir usos indeguts | 6 |
-| 5.5 Serveis de recollida remota del correu | 4 |
-| 5.6 Clients de correu per enviar i rebre | 5 |
-| 5.7 Signatura digital i correu xifrat | 7 |
-| 5.8 Servidor de correu com a servei segur | 4, 8 |
-| 5.9 Documentació | Informe de la pràctica |
+| 5.1 Descriu els diferents protocols que intervenen en l'enviament i recollida del correu electrònic. | 1 |
+| 5.2 Instal·la i configura un servidor de correu electrònic. | 3, 4 |
+| 5.3 Crea comptes d'usuari i en verifica l'accés. | 2, 3, 9 |
+| 5.4 Estableix i aplica mètodes per impedir usos indeguts del servidor de correu electrònic. | 6 |
+| 5.5 Instal·la serveis per permetre la recollida remota del correu existent en les bústies d'usuari. | 4 |
+| 5.6 Usa clients de correu electrònic per enviar i rebre correu des dels comptes creats en el servidor. | 5 |
+| 5.7 Utilitza la signatura digital i el correu xifrat. | 7 |
+| 5.8 Configura el servidor de correu com a servei segur. | 4, 8 |
+| 5.9 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'utilització del servei. | Informe de la pràctica |

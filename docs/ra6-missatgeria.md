@@ -257,11 +257,11 @@ sudo tail -f /var/log/mailman3/mailman.log
 
 | Criteri | Apartat |
 | --- | --- |
-| 6.1 Descripció dels serveis | 1, 2, 3, 4 |
-| 6.2 Instal·lació i configuració de la missatgeria instantània | 2 |
-| 6.3 Clients gràfics i de text | 2 |
-| 6.4 Instal·lació i configuració del servei de notícies | 3 |
-| 6.5 Instal·lació i configuració de llistes de distribució | 4 |
-| 6.6 Tipus de llista i modes d'accés | 4 |
-| 6.7 Comptes d'usuari i verificació de l'accés | 5 |
-| 6.8 Documentació | Informe de la pràctica |
+| 6.1 Descriu els serveis de missatgeria instantània, notícies i llistes de distribució. | 1, 2, 3, 4 |
+| 6.2 Instal·la i configura el servei de missatgeria instantània. | 2 |
+| 6.3 Utilitza clients gràfics i de text de missatgeria instantània. | 2 |
+| 6.4 Instal·la i configura el servei de notícies. | 3 |
+| 6.5 Instal·la i configura el servei de llistes de distribució. | 4 |
+| 6.6 Determina el tipus de llista i els modes d'accés permesos. | 4 |
+| 6.7 Crea comptes d'usuari verificant-ne l'accés als serveis de missatgeria instantània, notícies i llistes de distribució. | 5 |
+| 6.8 Elabora documentació relativa a la instal·lació, configuració i recomanacions d'ús dels serveis. | Informe de la pràctica |

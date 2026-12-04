@@ -249,12 +249,12 @@ consum d'ample de banda (`iftop`, `nload`) amb diversos espectadors.
 
 | Criteri | Apartat |
 | --- | --- |
-| 8.1 Funcionalitat del servei de vídeo | 3 |
-| 8.2 Instal·lació i configuració d'un servidor de vídeo | 4 |
-| 8.3 Configuració del client per accedir al servidor | 4, 8 |
-| 8.4 Reconeixement i ús de formats de compressió de vídeo digital | 1, 2 |
-| 8.5 Tècniques de sindicació i subscripció de vídeo | 6 |
-| 8.6 Característiques i protocols de la videoconferència | 5 |
-| 8.7 Instal·lació i configuració d'eines gràfiques de videoconferència | 5 |
-| 8.8 Eines gràfiques i navegadors per fer videoconferències | 5 |
-| 8.9 Documentació | Informe de la pràctica |
+| 8.1 Descriu la funcionalitat del servei de vídeo. | 3 |
+| 8.2 Instal·la i configura un servidor de vídeo. | 4 |
+| 8.3 Configura el client per a l'accés al servidor de vídeo. | 4, 6, 8 |
+| 8.4 Reconeix i utilitza formats de compressió de vídeo digital. | 1, 2 |
+| 8.5 Utilitza tècniques de sindicació i subscripció de vídeo. | 6 |
+| 8.6 Descriu les característiques i els protocols utilitzats en el servei de videoconferència. | 5 |
+| 8.7 Instal·la i configura eines gràfiques per fer videoconferències. | 5 |
+| 8.8 Utilitza eines gràfiques i navegadors per fer videoconferències. | 5 |
+| 8.9 Elabora documentació relativa a la instal·lació i administració del servidor de vídeo i del servei de videoconferència. | Informe de la pràctica |

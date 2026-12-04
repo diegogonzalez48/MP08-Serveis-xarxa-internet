@@ -140,6 +140,33 @@ Per a una ràdio amb llista de reproducció, programació horària i *fallback* 
 (*Mitjà → Obre un flux de xarxa*) o directament el navegador. Estat i estadístiques:
 `http://radio.asix2.lan:8000/admin/`.
 
+### Àudio al navegador (HTML5)
+
+L'etiqueta `<audio>` reprodueix àudio en una pàgina web sense connectors. Serveix tant per a un
+fitxer com per a un flux en directe d'Icecast:
+
+```html
+<!-- Episodi del podcast, amb format alternatiu -->
+<audio controls preload="metadata">
+  <source src="podcast/ep1.opus" type="audio/ogg; codecs=opus">
+  <source src="podcast/ep1.mp3"  type="audio/mpeg">
+  El teu navegador no admet l'element audio.
+</audio>
+
+<!-- Ràdio en directe des d'Icecast -->
+<audio controls src="http://radio.asix2.lan:8000/radio.ogg"></audio>
+```
+
+| Atribut | Funció |
+| --- | --- |
+| `controls` | Mostra els botons de reproducció |
+| `autoplay` | Reprodueix en carregar (els navegadors el bloquegen si no és `muted`) |
+| `loop` | Repeteix |
+| `preload` | `none`, `metadata` o `auto` |
+
+El navegador fa servir el primer `<source>` que sap reproduir. Formats amb suport universal:
+**MP3**, **AAC** i **Opus**; WAV també funciona però ocupa molt.
+
 ## 5. Sindicació i subscripció: podcasts
 
 Un **podcast** és una sèrie d'episodis d'àudio publicada amb un canal **RSS 2.0**. L'usuari
@@ -215,6 +242,10 @@ exten => _1XX,1,Dial(PJSIP/${EXTEN},20)
  same => n,Hangup()
 ```
 
+Per connectar la centraleta amb la xarxa telefònica pública es configura una **troncal SIP**
+amb el proveïdor (un `endpoint`, un `registration` i un `identify` a `pjsip.conf` amb les dades
+que dona l'operador).
+
 Clients (*softphones*): Linphone, MicroSIP, Zoiper o telèfons IP físics. Verificació:
 `asterisk -rvvv` → `pjsip show endpoints`, i Wireshark amb *Telephony → VoIP Calls* per veure el
 flux SIP i reproduir l'RTP.
@@ -249,11 +280,11 @@ marcatge DSCP **EF** per prioritzar-la a la xarxa.
 
 | Criteri | Apartat |
 | --- | --- |
-| 7.1 Funcionalitat del servei d'àudio | 1, 3 |
-| 7.2 Instal·lació i configuració d'un servidor de distribució d'àudio | 4 |
-| 7.3 Instal·lació i configuració del client per accedir al servidor | 4, 6 |
-| 7.4 Reconeixement i ús de formats d'àudio digital | 1, 2 |
-| 7.5 Eines de reproducció d'àudio al client | 2, 4 |
-| 7.6 Serveis d'àudio a través del navegador | 4, 5 |
-| 7.7 Tècniques de sindicació i subscripció d'àudio | 5 |
-| 7.8 Documentació | Informe de la pràctica |
+| 7.1 Descriu la funcionalitat del servei d'àudio. | 1, 3 |
+| 7.2 Instal·la i configura un servidor de distribució d'àudio. | 4 |
+| 7.3 Instal·la i configura el client per a l'accés al servidor d'àudio. | 4, 6 |
+| 7.4 Reconeix i utilitza formats d'àudio digital. | 1, 2 |
+| 7.5 Utilitza eines de reproducció d'àudio en el client. | 2, 4 |
+| 7.6 Utilitza serveis d'àudio a través del navegador. | 4, 5 |
+| 7.7 Utilitza tècniques de sindicació i subscripció d'àudio. | 5 |
+| 7.8 Elabora documentació relativa a la instal·lació i administració del servidor d'àudio. | Informe de la pràctica |

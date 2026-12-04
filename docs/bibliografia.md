@@ -9,6 +9,9 @@
 - Linux Professional Institute – Learning Materials (LPIC-1 101/102 i altres):
   <https://learning.lpi.org/en/learning-materials/all-materials/>
 
+- W3Schools – HTML Multimedia (`<audio>` i `<video>`): <https://www.w3schools.com/html/html_media.asp>
+- Exemple de `pjsip.conf` amb troncal SIP d'operador (Movistar): <https://github.com/wifreaks/PJSIP-Movistar/blob/main/pjsip.conf>
+
 ## Documentació oficial dels sistemes
 
 - Ubuntu Server documentation: <https://ubuntu.com/server/docs>
