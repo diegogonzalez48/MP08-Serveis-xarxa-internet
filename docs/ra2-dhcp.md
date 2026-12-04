@@ -209,7 +209,7 @@ que Kea no coneix per defecte i s'ha de definir (la fa servir l'[A7](ra7-audio.m
   { "name": "cisco-tftp", "code": 150, "type": "ipv4-address", "array": true, "space": "dhcp4" }
 ],
 "option-data": [
-  { "name": "cisco-tftp", "data": "192.168.80.30" }
+  { "name": "cisco-tftp", "data": "192.168.80.10" }
 ]
 ```
 
