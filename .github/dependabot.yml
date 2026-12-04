@@ -1,0 +1,22 @@
+# Dependabot obre pull requests quan surten versions noves de les actions o de MkDocs.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: monthly
+    groups:
+      mkdocs:
+        patterns: ["*"]

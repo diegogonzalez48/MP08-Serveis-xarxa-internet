@@ -25,8 +25,19 @@ Per activar-ho la primera vegada: **Settings → Pages → Build and deployment 
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 mkdocs serve            # http://127.0.0.1:8000
 ```
 
 Les pàgines són fitxers Markdown a `docs/`; el menú es defineix a `mkdocs.yml`.
+
+## Dependències
+
+Les versions es fixen a `requirements.in` i `requirements.txt` es genera amb hashes:
+
+```bash
+pip install pip-tools
+pip-compile --generate-hashes --strip-extras -o requirements.txt requirements.in
+```
+
+Dependabot proposa cada mes, amb una pull request, les actualitzacions de MkDocs i de les actions.
