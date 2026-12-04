@@ -178,7 +178,7 @@ Exemples de `mod_alias`, `mod_userdir` i `mod_info`:
 Alias /netboot /srv/tftp
 <Directory /srv/tftp>
     Options +Indexes
-    Require ip 192.168.80.0/24
+    Require ip 192.168.150.0/24
 </Directory>
 
 # Pàgines personals: http://servidor/~anna → /home/anna/public_html  (a2enmod userdir)
@@ -186,7 +186,7 @@ Alias /netboot /srv/tftp
 # Configuració carregada del servidor (a2enmod info)
 <Location "/server-info">
     SetHandler server-info
-    Require ip 192.168.80.0/24
+    Require ip 192.168.150.0/24
 </Location>
 ```
 
@@ -295,12 +295,12 @@ location /app/ {
 
 ```apache
 <Directory /var/www/intranet/admin>
-    Require ip 192.168.80.0/24
+    Require ip 192.168.150.0/24
 </Directory>
 ```
 
 ```nginx
-location /admin/ { allow 192.168.80.0/24; deny all; }
+location /admin/ { allow 192.168.150.0/24; deny all; }
 ```
 
 **Autenticació d'usuaris:**
@@ -457,7 +457,7 @@ ModSecurity.
     ```apache
     <Location "/server-status">
         SetHandler server-status
-        Require ip 192.168.80.0/24
+        Require ip 192.168.150.0/24
     </Location>
     ExtendedStatus On
     ```
@@ -467,7 +467,7 @@ ModSecurity.
 === "stub_status (Nginx)"
 
     ```nginx
-    location = /nginx_status { stub_status; allow 192.168.80.0/24; deny all; }
+    location = /nginx_status { stub_status; allow 192.168.150.0/24; deny all; }
     ```
 
 Proves de càrrega i disponibilitat:
@@ -487,7 +487,7 @@ de l'estat a les macros. Altres eines: Prometheus + Grafana, Uptime Kuma.
 El format `combined` d'Apache (i el predeterminat de Nginx) registra:
 
 ```text
-192.168.80.105 - anna [04/Dec/2026:10:15:32 +0100] "GET /privat/ HTTP/1.1" 200 5120 "-" "Mozilla/5.0 ..."
+192.168.150.105 - anna [04/Dec/2026:10:15:32 +0100] "GET /privat/ HTTP/1.1" 200 5120 "-" "Mozilla/5.0 ..."
 IP client        usuari data i hora                  petició                codi  bytes referent agent
 ```
 

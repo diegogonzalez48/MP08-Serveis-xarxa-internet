@@ -11,7 +11,7 @@
 
 ## 1. Per què cal resoldre noms
 
-Els equips es comuniquen amb adreces IP (`192.168.80.10`, `2001:db8::10`), però les persones
+Els equips es comuniquen amb adreces IP (`192.168.150.10`, `2001:db8::10`), però les persones
 recordem millor noms (`www.asix2.lan`). A més, una IP pot canviar (canvi de proveïdor, migració
 al núvol, balanceig de càrrega) i el nom ha de continuar funcionant. Un **servei de resolució de
 noms** tradueix noms a adreces i a l'inrevés.
@@ -74,7 +74,7 @@ Límits: cada etiqueta té fins a 63 caràcters i el nom complet fins a 253.
 - Una **zona** és la part del domini que gestiona un servidor concret. Si `asix2.lan` delega
   `dev.asix2.lan` a un altre servidor, la zona `asix2.lan` no inclou `dev`.
 - **Zona directa**: nom → IP. **Zona inversa**: IP → nom, sota `in-addr.arpa` (IPv4) o
-  `ip6.arpa` (IPv6). La xarxa `192.168.80.0/24` correspon a la zona `80.168.192.in-addr.arpa`.
+  `ip6.arpa` (IPv6). La xarxa `192.168.150.0/24` correspon a la zona `150.168.192.in-addr.arpa`.
 
 ### Tipus de servidors
 
@@ -112,7 +112,7 @@ també es desen, durant el temps indicat al darrer camp del registre `SOA`.
 | --- | --- | --- |
 | `SOA` | Inici d'autoritat: servidor primari, correu de l'administrador, temporitzadors | vegeu el fitxer de zona |
 | `NS` | Servidors de noms de la zona | `asix2.lan. IN NS us1.asix2.lan.` |
-| `A` | Nom → IPv4 | `us1 IN A 192.168.80.10` |
+| `A` | Nom → IPv4 | `us1 IN A 192.168.150.10` |
 | `AAAA` | Nom → IPv6 | `us1 IN AAAA fd00:80::10` |
 | `CNAME` | Àlies d'un altre nom | `www IN CNAME us1` |
 | `MX` | Servidor de correu, amb prioritat (menor = preferent) | `@ IN MX 10 us2` |
@@ -152,7 +152,7 @@ també es desen, durant el temps indicat al darrer camp del registre `SOA`.
 ### Opcions generals: caché i reexpedidors
 
 ```c title="/etc/bind/named.conf.options (Ubuntu)"
-acl lan { 192.168.80.0/24; 127.0.0.1; };
+acl lan { 192.168.150.0/24; 127.0.0.1; };
 
 options {
     directory "/var/cache/bind";
@@ -182,15 +182,15 @@ options {
 zone "asix2.lan" {
     type primary;                       // abans: type master
     file "/var/lib/bind/db.asix2.lan";
-    allow-transfer { 192.168.80.11; 192.168.80.12; };
-    also-notify { 192.168.80.11; 192.168.80.12; };
+    allow-transfer { 192.168.150.11; 192.168.150.12; };
+    also-notify { 192.168.150.11; 192.168.150.12; };
     allow-update { key "ddns-key"; };   // per al DNS dinàmic (apartat 7)
 };
 
-zone "80.168.192.in-addr.arpa" {
+zone "150.168.192.in-addr.arpa" {
     type primary;
-    file "/var/lib/bind/db.192.168.80";
-    allow-transfer { 192.168.80.11; 192.168.80.12; };
+    file "/var/lib/bind/db.192.168.150";
+    allow-transfer { 192.168.150.11; 192.168.150.12; };
     allow-update { key "ddns-key"; };
 };
 ```
@@ -209,10 +209,10 @@ $TTL 3600
 @       IN  MX 10 us2.asix2.lan.
 @       IN  TXT   "v=spf1 mx -all"
 ;
-us1     IN  A     192.168.80.10
-us2     IN  A     192.168.80.11
-alma1   IN  A     192.168.80.12
-gw      IN  A     192.168.80.1
+us1     IN  A     192.168.150.10
+us2     IN  A     192.168.150.11
+alma1   IN  A     192.168.150.12
+gw      IN  A     192.168.150.254
 ;
 www     IN  CNAME us1
 correu  IN  CNAME us2
@@ -223,12 +223,12 @@ El correu de l'administrador s'escriu canviant `@` per `.`: `admin.asix2.lan.` =
 
 ### Zona inversa
 
-```dns title="/var/lib/bind/db.192.168.80"
+```dns title="/var/lib/bind/db.192.168.150"
 $TTL 3600
 @   IN  SOA us1.asix2.lan. admin.asix2.lan. ( 2026120401 3600 900 1209600 300 )
 @   IN  NS  us1.asix2.lan.
 @   IN  NS  us2.asix2.lan.
-1   IN  PTR gw.asix2.lan.
+254 IN  PTR gw.asix2.lan.
 10  IN  PTR us1.asix2.lan.
 11  IN  PTR us2.asix2.lan.
 12  IN  PTR alma1.asix2.lan.
@@ -239,7 +239,7 @@ $TTL 3600
 ```bash
 sudo named-checkconf
 sudo named-checkzone asix2.lan /var/lib/bind/db.asix2.lan
-sudo named-checkzone 80.168.192.in-addr.arpa /var/lib/bind/db.192.168.80
+sudo named-checkzone 150.168.192.in-addr.arpa /var/lib/bind/db.192.168.150
 sudo rndc reload            # o: sudo systemctl reload named
 ```
 
@@ -248,13 +248,13 @@ sudo rndc reload            # o: sudo systemctl reload named
 ```c title="/etc/bind/named.conf.local (us2)"
 zone "asix2.lan" {
     type secondary;                  // abans: type slave
-    primaries { 192.168.80.10; };    // abans: masters
+    primaries { 192.168.150.10; };    // abans: masters
     file "/var/lib/bind/db.asix2.lan";
 };
-zone "80.168.192.in-addr.arpa" {
+zone "150.168.192.in-addr.arpa" {
     type secondary;
-    primaries { 192.168.80.10; };
-    file "/var/lib/bind/db.192.168.80";
+    primaries { 192.168.150.10; };
+    file "/var/lib/bind/db.192.168.150";
 };
 ```
 
@@ -279,7 +279,7 @@ A AlmaLinux, el secundari desa les zones a `/var/named/slaves/` (directori on SE
     include "/etc/bind/xfer.key";
     zone "asix2.lan" { type primary; file "..."; allow-transfer { key xfer-key; }; };
     // al secundari:
-    server 192.168.80.10 { keys { xfer-key; }; };
+    server 192.168.150.10 { keys { xfer-key; }; };
     ```
 
 ### Delegació d'un subdomini
@@ -290,7 +290,7 @@ un registre `A` de **cola** (*glue*) perquè es pugui trobar:
 
 ```dns title="A db.asix2.lan (us1): delegació a Windows Server"
 windows      IN  NS  ws1.windows.asix2.lan.
-ws1.windows  IN  A   192.168.80.20      ; registre de cola
+ws1.windows  IN  A   192.168.150.20      ; registre de cola
 ```
 
 Al Windows Server es crea la zona primària `windows.asix2.lan` (Administrador de DNS →
@@ -298,12 +298,12 @@ Al Windows Server es crea la zona primària `windows.asix2.lan` (Administrador d
 
 ```powershell
 Add-DnsServerPrimaryZone -Name "windows.asix2.lan" -ZoneFile "windows.asix2.lan.dns"
-Add-DnsServerResourceRecordA -ZoneName "windows.asix2.lan" -Name "wc1" -IPv4Address "192.168.80.21"
+Add-DnsServerResourceRecordA -ZoneName "windows.asix2.lan" -Name "wc1" -IPv4Address "192.168.150.21"
 ```
 
 ```bash
-dig @192.168.80.10 wc1.windows.asix2.lan      # us1 segueix la delegació i respon
-dig @192.168.80.10 windows.asix2.lan NS
+dig @192.168.150.10 wc1.windows.asix2.lan      # us1 segueix la delegació i respon
+dig @192.168.150.10 windows.asix2.lan NS
 ```
 
 ## 7. DNS dinàmic
@@ -319,9 +319,9 @@ tsig-keygen -a hmac-sha256 ddns-key | sudo tee /etc/bind/ddns.key
 # inclou-la a named.conf.local i posa allow-update { key "ddns-key"; };
 
 nsupdate -k /etc/bind/ddns.key <<'EOF'
-server 192.168.80.10
+server 192.168.150.10
 zone asix2.lan
-update add portatil01.asix2.lan. 600 A 192.168.80.150
+update add portatil01.asix2.lan. 600 A 192.168.150.150
 send
 EOF
 ```
@@ -380,19 +380,19 @@ Comprova la validació amb `dig +dnssec www.isc.org` (el *flag* `ad` indica resp
 ## 9. Verificació
 
 ```bash
-dig @192.168.80.10 www.asix2.lan              # resposta i flags (aa = autoritativa)
-dig @192.168.80.10 asix2.lan MX +short
-dig @192.168.80.10 -x 192.168.80.11           # resolució inversa
-dig @192.168.80.11 asix2.lan SOA +short       # el serial del secundari coincideix?
-dig @192.168.80.10 asix2.lan AXFR             # ha de fallar des d'una IP no autoritzada
+dig @192.168.150.10 www.asix2.lan              # resposta i flags (aa = autoritativa)
+dig @192.168.150.10 asix2.lan MX +short
+dig @192.168.150.10 -x 192.168.150.11           # resolució inversa
+dig @192.168.150.11 asix2.lan SOA +short       # el serial del secundari coincideix?
+dig @192.168.150.10 asix2.lan AXFR             # ha de fallar des d'una IP no autoritzada
 dig +trace www.xtec.cat                       # recorregut iteratiu des de l'arrel
-host -t NS asix2.lan 192.168.80.10
+host -t NS asix2.lan 192.168.150.10
 resolvectl query www.asix2.lan                # a través de systemd-resolved
 sudo journalctl -u named -f
 sudo rndc querylog on                         # registre de consultes (només per depurar)
 ```
 
-A Windows: `nslookup www.asix2.lan 192.168.80.10` i `Resolve-DnsName www.asix2.lan`.
+A Windows: `nslookup www.asix2.lan 192.168.150.10` i `Resolve-DnsName www.asix2.lan`.
 
 ## Autoavaluació
 

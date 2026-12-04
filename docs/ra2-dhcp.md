@@ -32,9 +32,9 @@ DHCP fa servir **UDP**: el servidor escolta al port **67** i el client al **68**
 ### Procés DORA
 
 ```text
-Client (0.0.0.0)                                   Servidor (192.168.80.10)
+Client (0.0.0.0)                                   Servidor (192.168.150.10)
    │── DHCPDISCOVER (difusió 255.255.255.255) ──────────►│  "Hi ha cap servidor?"
-   │◄──────────────────────────── DHCPOFFER ─────────────│  "T'ofereixo 192.168.80.105"
+   │◄──────────────────────────── DHCPOFFER ─────────────│  "T'ofereixo 192.168.150.105"
    │── DHCPREQUEST (difusió) ───────────────────────────►│  "Accepto l'oferta d'aquest servidor"
    │◄──────────────────────────── DHCPACK ───────────────│  "Confirmat, durant 1 hora"
 ```
@@ -59,7 +59,7 @@ L'adreça es concedeix durant un temps (*lease time*):
 
 | Concepte | Descripció |
 | --- | --- |
-| **Àmbit / subxarxa** | Rang de xarxa que gestiona el servidor (`192.168.80.0/24`) |
+| **Àmbit / subxarxa** | Rang de xarxa que gestiona el servidor (`192.168.150.0/24`) |
 | **Pool / rang** | Adreces que es poden repartir dinàmicament (`.100`–`.199`) |
 | **Exclusions** | Adreces de l'àmbit que no es reparteixen (servidors, impressores) |
 | **Reserva** | Assignació **estàtica**: una MAC (o identificador de client) rep sempre la mateixa IP |
@@ -112,7 +112,7 @@ existeix. El substitut és **Kea**, del mateix fabricant (ISC). Diferències pri
     "rebind-timer": 3150,
 
     "option-data": [
-      { "name": "domain-name-servers", "data": "192.168.80.10, 192.168.80.11" },
+      { "name": "domain-name-servers", "data": "192.168.150.10, 192.168.150.11" },
       { "name": "domain-name",         "data": "asix2.lan" },
       { "name": "domain-search",       "data": "asix2.lan" }
     ],
@@ -120,16 +120,16 @@ existeix. El substitut és **Kea**, del mateix fabricant (ISC). Diferències pri
     "subnet4": [
       {
         "id": 1,
-        "subnet": "192.168.80.0/24",
-        "pools": [ { "pool": "192.168.80.100 - 192.168.80.199" } ],
+        "subnet": "192.168.150.0/24",
+        "pools": [ { "pool": "192.168.150.100 - 192.168.150.199" } ],
         "option-data": [
-          { "name": "routers",     "data": "192.168.80.1" },
-          { "name": "ntp-servers", "data": "192.168.80.10" }
+          { "name": "routers",     "data": "192.168.150.254" },
+          { "name": "ntp-servers", "data": "192.168.150.10" }
         ],
         "reservations": [
           {
             "hw-address": "52:54:00:aa:bb:cc",
-            "ip-address": "192.168.80.50",
+            "ip-address": "192.168.150.50",
             "hostname": "impressora"
           }
         ]
@@ -161,9 +161,9 @@ sudo systemctl restart kea-dhcp4-server       # kea-dhcp4 a AlmaLinux
 ### Opcions addicionals: arrencada per xarxa (PXE)
 
 ```json
-"next-server": "192.168.80.10",
+"next-server": "192.168.150.10",
 "boot-file-name": "pxelinux.0",
-"option-data": [ { "name": "tftp-server-name", "data": "192.168.80.10" } ]
+"option-data": [ { "name": "tftp-server-name", "data": "192.168.150.10" } ]
 ```
 
 El client PXE rep IP i el nom del fitxer d'arrencada, el descarrega per **TFTP** (UDP 69) o HTTP
@@ -176,7 +176,7 @@ l'opció 93 (arquitectura del client).
 sudo apt install tftpd-hpa            # arrel: /srv/tftp (fitxer /etc/default/tftpd-hpa)
 sudo cp pxelinux.0 ldlinux.c32 /srv/tftp/
 sudo systemctl restart tftpd-hpa
-tftp 192.168.80.10 -c get pxelinux.0  # prova des d'un client
+tftp 192.168.150.10 -c get pxelinux.0  # prova des d'un client
 ```
 
 ### Modes d'arrencada d'un equip
@@ -209,7 +209,7 @@ que Kea no coneix per defecte i s'ha de definir (la fa servir l'[A7](ra7-audio.m
   { "name": "cisco-tftp", "code": 150, "type": "ipv4-address", "array": true, "space": "dhcp4" }
 ],
 "option-data": [
-  { "name": "cisco-tftp", "data": "192.168.80.10" }
+  { "name": "cisco-tftp", "data": "192.168.150.10" }
 ]
 ```
 

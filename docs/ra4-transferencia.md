@@ -236,13 +236,13 @@ ssl_tlsv1_2=YES
 === "Línia d'ordres"
 
     ```bash
-    ftp 192.168.80.10              # client clàssic (paquet ftp / tnftp)
-    lftp -u anna 192.168.80.10     # més complet: FTPS, mirror, reintents
-    lftp -e "set ftp:passive-mode off" -u anna 192.168.80.10   # força mode actiu
-    sftp pere@192.168.80.10
-    scp informe.pdf pere@192.168.80.10:pujades/
-    curl -u anna ftp://192.168.80.10/fitxers/ -l         # llistat amb curl
-    curl --ssl-reqd -u anna ftp://192.168.80.10/          # FTPS explícit
+    ftp 192.168.150.10              # client clàssic (paquet ftp / tnftp)
+    lftp -u anna 192.168.150.10     # més complet: FTPS, mirror, reintents
+    lftp -e "set ftp:passive-mode off" -u anna 192.168.150.10   # força mode actiu
+    sftp pere@192.168.150.10
+    scp informe.pdf pere@192.168.150.10:pujades/
+    curl -u anna ftp://192.168.150.10/fitxers/ -l         # llistat amb curl
+    curl --ssl-reqd -u anna ftp://192.168.150.10/          # FTPS explícit
     ```
 
     Ordres bàsiques dins de `ftp`/`sftp`: `ls`, `cd`, `lcd`, `get`, `put`, `mget`, `mput`,
@@ -272,7 +272,7 @@ i per copiar configuracions i firmware de routers i commutadors (`copy running-c
 ```bash
 sudo apt install tftpd-hpa          # Ubuntu: arrel a /srv/tftp
 sudo dnf install tftp-server        # AlmaLinux: arrel a /var/lib/tftpboot
-tftp 192.168.80.10 -c get pxelinux.0
+tftp 192.168.150.10 -c get pxelinux.0
 ```
 
 ## 8. Verificació i registres

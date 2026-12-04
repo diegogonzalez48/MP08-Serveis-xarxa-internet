@@ -5,7 +5,7 @@ Apunts de teoria del mòdul **MP08 (0375) Serveis de xarxa i internet** del CFGS
 
 | Camp | Valor |
 | --- | --- |
-| Durada | 66 h al centre (3 h/setmana, 22 setmanes) + 66 h d'estada a l'empresa |
+| Durada | 66 h al centre (curs anual, 2 h/setmana × 33 setmanes) + 66 h d'estada a l'empresa |
 | Plataforma principal | Ubuntu Server 26.04 LTS |
 | Plataformes específiques | Zentyal 8.1 (correu i missatgeria), FreePBX 17 (telefonia IP), Windows Server 2025 (DNS i IIS) |
 | Ampliació opcional | AlmaLinux 10 (família Red Hat): repetir pràctiques per conèixer les diferències |
@@ -28,15 +28,31 @@ de cada activitat es fan servir a les següents.
 | [RA7](ra7-audio.md) | Administra serveis d'àudio identificant-ne les necessitats de distribució i adaptant-ne els formats. | A7. Serveis d'àudio i telefonia IP | 7 |
 | [RA8](ra8-video.md) | Administra serveis de vídeo identificant-ne les necessitats de distribució i adaptant-ne els formats. | A8. Serveis de vídeo i videoconferència | 5 |
 
+### Calendari (2 h/setmana)
+
+El mòdul forma part de l'ABP de 2n: 0370 i 0374 despleguen la xarxa i els sistemes, 0375 hi posa els serveis,
+C037 els defensa i C038 els audita. Per això les activitats no van en ordre de RA, sinó segons les dependències:
+
+| Trimestre | Setmanes | Activitat |
+| --- | --- | --- |
+| 1r | 1–6 | A1 · DNS amb domini propi |
+| 1r | 7–12 | A3 · Servidors web (PP1 i Q1 a la setmana 12) |
+| 2n | 13–15 | A4 · Transferència de fitxers |
+| 2n | 15–18 | A2 · DHCP i arrencada per xarxa, amb el relay de 0370 (PP2 i Q2 a la setmana 18) |
+| 2n i 3r | 19–24 | A5 · Correu electrònic amb Zentyal |
+| 3r | 25–27 | A6 · Missatgeria, notícies i llistes (PP3 i Q3) |
+| 3r | 28–31 | A7 · Àudio i telefonia IP |
+| 3r | 31–33 | A8 · Vídeo i videoconferència (PP4 i Q4) |
+
 ## Com s'avalua
 
-Cada RA es qualifica de 0 a 10 i se supera amb un 5. Les activitats s'agrupen en quatre blocs que
-es tanquen amb un qüestionari i una prova pràctica individual.
+Cada RA es qualifica de 0 a 10 i se supera amb un 5. Cada trimestre (o bloc) es tanca amb un qüestionari i
+una prova pràctica individual.
 
 | Instrument | Pes dins del RA | Quan |
 | --- | --- | --- |
 | **Pt** · Pràctiques de laboratori amb rúbrica (servei funcionant i demostrat) | 50 % | A cada activitat |
-| **PP** · Prova pràctica individual | 30 % | PP1 (RA1-RA2), PP2 (RA3-RA4), PP3 (RA5-RA6), PP4 (RA7-RA8) |
+| **PP** · Prova pràctica individual | 30 % | PP1 (RA1 i RA3, setm. 12), PP2 (RA2 i RA4, setm. 18), PP3 (RA5 i RA6, setm. 27), PP4 (RA7 i RA8, setm. 33) |
 | **Q** · Qüestionari a Moodle | 10 % | Q1 a Q4, un per bloc |
 | **D** · Documentació tècnica en Markdown en un repositori Git | 10 % | A cada pràctica |
 
@@ -58,6 +74,6 @@ Cada pàgina segueix la mateixa estructura:
 
 !!! tip "Convencions"
     - Les comandes que necessiten privilegis porten `sudo`.
-    - Els exemples fan servir el domini de laboratori `asix2.lan` i la xarxa `192.168.80.0/24`.
-      A les pràctiques, **substitueix-los pel teu domini propi** i per les adreces del teu esquema (vegeu [Laboratori](laboratori.md)).
+    - Els exemples fan servir el domini de laboratori `asix2.lan` i la xarxa `192.168.150.0/24`.
+      La xarxa és la de l'aula (passarel·la `192.168.150.254`). A les pràctiques, **substitueix el domini pel teu domini propi** i per les adreces del teu esquema (vegeu [Laboratori](laboratori.md)).
     - L'ús d'IA generativa es permet per entendre errors, però cal justificar i verificar cada ordre i configuració a la documentació.

@@ -8,7 +8,7 @@ centre a OVH (per exemple `diego.academy`). Una part es fa al laboratori del cen
 
 | Element | Què és | Qui el treballa |
 | --- | --- | --- |
-| Proxmox VE i IsardVDI | Virtualització del centre | ASO (0374) |
+| Proxmox VE 9.3 i IsardVDI | Virtualització del centre | ASO (0374) |
 | IPFire | Tallafoc amb **zona verda** (xarxa interna) i **zona taronja** (DMZ, serveis publicats) | PAX (0370) |
 | `us1`, `us2` | Ubuntu Server 26.04 LTS: DNS primari/secundari, DHCP (Kea), Apache i Nginx | MP08 |
 | Windows Server 2025 | DNS (subdomini delegat) i IIS | ASO (0374) i MP08 |
@@ -44,19 +44,19 @@ Perquè els exemples siguin reproduïbles, els apunts fan servir aquest laborato
 **A les pràctiques, canvia `asix2.lan` pel teu domini propi i les IP per les del teu esquema.**
 
 ```text
-   xarxa interna 192.168.80.0/24 · domini de proves asix2.lan
+   xarxa d'aula 192.168.150.0/24 (passarel·la .254) · domini de proves asix2.lan
    ┌────────────┬────────────┬──────────────┬──────────────┐
  us1 .10      us2 .11      alma1 .12       client (DHCP)
- Ubuntu 26.04 Ubuntu 26.04 AlmaLinux 10    Ubuntu Desktop / Windows 11
+ Ubuntu 26.04 Ubuntu 26.04 AlmaLinux 10.3  Ubuntu Desktop / Windows 11
                            (opcional)
 ```
 
 | Màquina | IP | Rols als exemples |
 | --- | --- | --- |
-| `us1.asix2.lan` | 192.168.80.10 | DNS primari, DHCP (Kea), Apache, Icecast, MediaMTX |
-| `us2.asix2.lan` | 192.168.80.11 | DNS secundari, Nginx, correu i missatgeria (equivalent manual de Zentyal) |
-| `alma1.asix2.lan` | 192.168.80.12 | **Ampliació opcional**: repetir pràctiques a la família Red Hat |
-| `gw` | 192.168.80.1 | Porta d'enllaç (IPFire) |
+| `us1.asix2.lan` | 192.168.150.10 | DNS primari, DHCP (Kea), Apache, Icecast, MediaMTX |
+| `us2.asix2.lan` | 192.168.150.11 | DNS secundari, Nginx, correu i missatgeria (equivalent manual de Zentyal) |
+| `alma1.asix2.lan` | 192.168.150.12 | **Ampliació opcional**: repetir pràctiques a la família Red Hat |
+| `gw` | 192.168.150.254 | Porta d'enllaç (IPFire) |
 
 ## Diferències bàsiques Ubuntu ↔ AlmaLinux (ampliació)
 
@@ -79,12 +79,12 @@ Perquè els exemples siguin reproduïbles, els apunts fan servir aquest laborato
       version: 2
       ethernets:
         enp1s0:
-          addresses: [192.168.80.10/24]
+          addresses: [192.168.150.10/24]
           routes:
             - to: default
-              via: 192.168.80.1
+              via: 192.168.150.254
           nameservers:
-            addresses: [192.168.80.10, 192.168.80.11]
+            addresses: [192.168.150.10, 192.168.150.11]
             search: [asix2.lan]
     ```
 
@@ -97,8 +97,8 @@ Perquè els exemples siguin reproduïbles, els apunts fan servir aquest laborato
 
     ```bash
     sudo nmcli con mod enp1s0 ipv4.method manual \
-      ipv4.addresses 192.168.80.12/24 ipv4.gateway 192.168.80.1 \
-      ipv4.dns "192.168.80.10 192.168.80.11" ipv4.dns-search asix2.lan
+      ipv4.addresses 192.168.150.12/24 ipv4.gateway 192.168.150.254 \
+      ipv4.dns "192.168.150.10 192.168.150.11" ipv4.dns-search asix2.lan
     sudo nmcli con up enp1s0
     ```
 

@@ -162,7 +162,7 @@ sudo prosodyctl check connectivity                 # comprova DNS i ports
 
 ```text title="/etc/news/readers.conf (accés de lectura i publicació per a la xarxa local)"
 auth "lan" {
-    hosts: "192.168.80.0/24, localhost"
+    hosts: "192.168.150.0/24, localhost"
     default: "<lan>"
 }
 access "lan" {
