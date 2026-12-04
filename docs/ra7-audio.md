@@ -247,13 +247,13 @@ marcatge DSCP **EF** per prioritzar-la a la xarxa.
 
 ## Criteris d'avaluació treballats
 
-| Criteri (resum) | Apartat |
+| Criteri | Apartat |
 | --- | --- |
-| Formats d'àudio i diferències | 1, 2 |
-| Eines de conversió de formats | 2 |
-| Necessitats de distribució i tècniques de streaming | 3 |
-| Instal·lació i configuració d'un servidor d'àudio | 4 |
-| Sindicació i subscripció (podcast) | 5 |
-| Serveis d'àudio en temps real (VoIP) | 6 |
-| Seguretat i verificació del servei | 4, 6, 7 |
-| Documentació | Informe de la pràctica |
+| 7.1 Funcionalitat del servei d'àudio | 1, 3 |
+| 7.2 Instal·lació i configuració d'un servidor de distribució d'àudio | 4 |
+| 7.3 Instal·lació i configuració del client per accedir al servidor | 4, 6 |
+| 7.4 Reconeixement i ús de formats d'àudio digital | 1, 2 |
+| 7.5 Eines de reproducció d'àudio al client | 2, 4 |
+| 7.6 Serveis d'àudio a través del navegador | 4, 5 |
+| 7.7 Tècniques de sindicació i subscripció d'àudio | 5 |
+| 7.8 Documentació | Informe de la pràctica |

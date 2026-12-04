@@ -247,14 +247,14 @@ consum d'ample de banda (`iftop`, `nload`) amb diversos espectadors.
 
 ## Criteris d'avaluació treballats
 
-| Criteri (resum) | Apartat |
+| Criteri | Apartat |
 | --- | --- |
-| Formats d'imatge | 1 |
-| Formats de vídeo, còdecs i reproductors | 2 |
-| Conversió entre formats | 1, 2 |
-| Necessitats de distribució de vídeo | 3 |
-| Instal·lació i configuració d'un servidor de vídeo | 4 |
-| Videoconferència | 5 |
-| Sindicació i subscripció de vídeo | 6 |
-| Seguretat i verificació del servei | 7, 8 |
-| Documentació | Informe de la pràctica |
+| 8.1 Funcionalitat del servei de vídeo | 3 |
+| 8.2 Instal·lació i configuració d'un servidor de vídeo | 4 |
+| 8.3 Configuració del client per accedir al servidor | 4, 8 |
+| 8.4 Reconeixement i ús de formats de compressió de vídeo digital | 1, 2 |
+| 8.5 Tècniques de sindicació i subscripció de vídeo | 6 |
+| 8.6 Característiques i protocols de la videoconferència | 5 |
+| 8.7 Instal·lació i configuració d'eines gràfiques de videoconferència | 5 |
+| 8.8 Eines gràfiques i navegadors per fer videoconferències | 5 |
+| 8.9 Documentació | Informe de la pràctica |

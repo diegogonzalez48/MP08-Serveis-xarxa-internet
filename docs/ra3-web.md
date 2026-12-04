@@ -441,15 +441,15 @@ El registre d'errors (`error.log`) és el primer lloc on mirar quan una pàgina 
 
 ## Criteris d'avaluació treballats
 
-| Criteri (resum) | Apartat |
+| Criteri | Apartat |
 | --- | --- |
-| Fonaments i protocols del servei web | 1 |
-| Instal·lació i configuració del servidor web | 2 |
-| Mòduls i execució de contingut dinàmic | 3 |
-| Llocs virtuals | 4 |
-| Autenticació i control d'accés | 5 |
-| Obtenció i instal·lació de certificats digitals | 6 |
-| Mecanismes per assegurar la comunicació client-servidor | 6 |
-| Proves de monitorització del servei | 7 |
-| Anàlisi dels registres: estadístiques i incidències | 8 |
-| Documentació | Informe de la pràctica |
+| 3.1 Fonaments i protocols del servidor web | 1 |
+| 3.2 Instal·lació i configuració de servidors web | 2 |
+| 3.3 Ampliació de la funcionalitat amb mòduls | 3 |
+| 3.4 Creació i configuració de llocs virtuals | 4 |
+| 3.5 Mecanismes d'autenticació i control d'accés | 5 |
+| 3.6 Obtenció i instal·lació de certificats digitals | 6 |
+| 3.7 Mecanismes per assegurar la comunicació client-servidor | 6 |
+| 3.8 Proves de monitorització del servei | 7 |
+| 3.9 Anàlisi dels registres: estadístiques i incidències | 8 |
+| 3.10 Documentació | Informe de la pràctica |
