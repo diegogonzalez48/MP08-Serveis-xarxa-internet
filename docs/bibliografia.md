@@ -78,3 +78,12 @@ Altres: [notes de la versió Ubuntu 26.04 LTS](https://documentation.ubuntu.com/
 
 - LPI: [resum de certificacions](https://www.lpi.org/our-certifications/summary-of-certifications), [101/102](https://www.lpi.org/our-certifications/exam-101-102-objectives/), [201/202](https://www.lpi.org/our-certifications/exam-201-202-objectives/) (DNS, DHCP, web, correu, fitxers) i [303](https://www.lpi.org/our-certifications/exam-303-objectives/) (seguretat i DNSSEC)
 - Microsoft: [Windows Server Hybrid Administrator](https://learn.microsoft.com/en-us/credentials/certifications/windows-server-hybrid-administrator/) i [MS-700 Teams Administrator](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ms-700)
+
+## Full de ruta d'ampliació: Services Engineering 2026
+
+| Nivell | Àmbits | On es treballa |
+| --- | --- | --- |
+| Treballat al mòdul | DNS (BIND 9, zones, delegació, TSIG, DNS dinàmic), DHCP amb Kea i arrencada per xarxa (PXE), servidors web (Apache, Nginx, IIS), TLS i certificats (CA pròpia, Let's Encrypt), monitoratge i estadístiques (Zabbix, GoAccess, Matomo), SFTP i FTPS, correu (Postfix, Dovecot, SPF, DKIM, DMARC, S/MIME, OpenPGP) amb Zentyal, XMPP, notícies (NNTP) i llistes de distribució, streaming d'àudio (Icecast), telefonia IP (SIP, RTP, FreePBX), vídeo (HLS, WebRTC, MediaMTX) i videoconferència (Jitsi Meet) | A1–A8 |
+| Ampliació opcional | DNSSEC, iPXE i HTTP boot, Kea amb DNS dinàmic i alta disponibilitat, Nginx com a proxy invers, HTTP/3 i QUIC, Caddy o Traefik, contenidors amb Docker i Podman (Pt0), Ansible per desplegar serveis, Matrix, FreePBX amb troncal real, repetició de pràctiques a AlmaLinux 10 | Nivell d'ampliació de cada pràctica |
+| Altres mòduls | Assegurament de serveis (fail2ban, WAF, capçaleres, TLS estricte), auditoria i anàlisi de vulnerabilitats (Greenbone, OWASP ZAP), forense a partir dels registres, VLAN de veu i 802.1X, directori i inici de sessió únic (Samba AD, LDAP), SNMP i syslog a Zabbix, integració de la infraestructura | C037, C038, 0370, 0374, 0379 |
+| Fora d'abast del cicle | Kubernetes (ingress, service mesh), DNS anycast i CDN, correu a gran escala i reputació d'enviament, Exchange Server híbrid, troncals SIP d'operador i IMS/VoLTE, streaming a gran escala (CDN, DRM, codificació adaptativa en directe), observabilitat amb OpenTelemetry, PKI corporativa (ACME intern, HSM) | Estada a l'empresa, LPIC-2/LPIC-3, RHCE i formació posterior |
