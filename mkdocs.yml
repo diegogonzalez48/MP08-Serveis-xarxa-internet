@@ -9,6 +9,8 @@ docs_dir: docs
 theme:
   name: material
   language: ca
+  # Fonts del sistema: el navegador no contacta amb Google Fonts.
+  font: false
   features:
     - navigation.instant
     - navigation.sections
