@@ -33,7 +33,7 @@ Altres: [notes de la versió Ubuntu 26.04 LTS](https://documentation.ubuntu.com/
 
 - Certificats: [Let's Encrypt](https://letsencrypt.org/ca/), [Certbot](https://certbot.eff.org/) i [connectors DNS de Certbot](https://eff-certbot.readthedocs.io/en/stable/using.html#dns-plugins)
 - FTP davant de SFTP: [RedesZone – FTPS, FTPES i SFTP](https://www.redeszone.net/tutoriales/servidores/ftps-ftpes-sftp-caracteristicas-diferencias/)
-- Correu gestionat (comparativa): [Microsoft 365 Business](https://www.microsoft.com/es-es/microsoft-365/business), [Exchange Online](https://www.microsoft.com/es-es/microsoft-365/exchange/compare-microsoft-exchange-online-plans), [Google Workspace](https://workspace.google.com/pricing?hl=es-419), [Zentyal](https://zentyal.com/es/comunidad/) i [Zimbra](https://www.zimbra.com/product/enterprise-collaboration/#edition-comparison)
+- Correu gestionat (comparativa): [Microsoft 365 Business](https://www.microsoft.com/es-es/microsoft-365/business), [Exchange Online](https://www.microsoft.com/es-es/microsoft-365/exchange/compare-microsoft-exchange-online-plans), [Google Workspace](https://workspace.google.com/pricing?hl=es-419), [Zentyal](https://zentyal.com/community) i [Zimbra](https://www.zimbra.com/product/enterprise-collaboration/#edition-comparison)
 - Àudio i vídeo: [W3Schools – HTML Multimedia](https://www.w3schools.com/html/html_media.asp), [exemple de `pjsip.conf` amb troncal d'operador](https://github.com/wifreaks/PJSIP-Movistar/blob/main/pjsip.conf) i [memòria UPC sobre serveis multimèdia](https://upcommons.upc.edu/bitstream/handle/2099.1/18245/memoria.pdf)
 - Podcast: [validador de canals del W3C](https://validator.w3.org/feed/)
 
