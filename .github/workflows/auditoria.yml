@@ -51,7 +51,7 @@ jobs:
           args: >-
             --no-progress --max-concurrency 4 --accept 200..=299,403,429
             --exclude '\.asix2\.lan' --exclude 'localhost' --exclude '127\.0\.0\.1'
-            --exclude '192\.168\.' --exclude '//IP' --exclude '//servidor' --exclude 'example\.(com|org)'
+            --exclude '192\.168\.' --exclude '//IP' --exclude '//servidor' --exclude 'example\.(com|org)' --exclude 'amazon\.es'
             'docs/**/*.md' README.md
           fail: false
           jobSummary: true
