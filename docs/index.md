@@ -11,6 +11,10 @@ Apunts de teoria del mòdul **MP08 (0375) Serveis de xarxa i internet** del CFGS
 | Ampliació opcional | AlmaLinux 10 (família Red Hat): repetir pràctiques per conèixer les diferències |
 | Referència | RD 1629/2009 (títol ASIX) i currículum de Catalunya |
 
+!!! tip "Dues maneres d'estudiar"
+    - **[Teoria (continguts oficials)](teoria/index.md)**: teoria genèrica i àmplia amb els títols literals dels continguts del currículum.
+    - **Guia del laboratori** (enllaços de la taula següent): com es fa cada RA amb el maquinari i el programari del curs.
+
 ## Resultats d'aprenentatge i activitats
 
 Cada RA es treballa en una activitat (A1–A8) que forma part d'un projecte continu: la infraestructura

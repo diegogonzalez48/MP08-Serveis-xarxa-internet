@@ -2,6 +2,9 @@
 
 > **RA5.** Administra servidors de correu electrònic, aplicant criteris de configuració i garantint la seguretat del servei.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra5.md).
+
 !!! abstract "A5 · Servei de correu electrònic amb Zentyal (12 h)"
     - **Pt5.1** Zentyal 8.1 a la zona taronja d'IPFire: mòduls de DNS, controlador de domini, Jabber, correu, filtre de correu, SOGo, xarxa, tallafoc i antivirus.
     - **Pt5.2** Zona del grup al DNS del professorat (`A`, `MX`, `TXT`, `CNAME`) i reexpedició del DNS de Zentyal.

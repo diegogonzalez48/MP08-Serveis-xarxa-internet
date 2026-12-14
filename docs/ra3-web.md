@@ -2,6 +2,9 @@
 
 > **RA3.** Administra servidors web aplicant criteris de configuració i assegurant el funcionament del servei.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra3.md).
+
 !!! abstract "A3 · Servidors web, certificats i monitoratge (12 h)"
     - **Pt3.1** Apache a `us1` i Nginx a `us2`, amb un lloc virtual per alumne amb el domini propi: en local, a Proxmox, a casa i a Amazon.
     - **Pt3.2** Zona `/privat` amb autenticació Basic o Digest; mòduls rewrite, headers, userdir i PHP-FPM.

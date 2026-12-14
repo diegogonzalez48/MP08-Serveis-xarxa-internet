@@ -2,6 +2,9 @@
 
 > **RA7.** Administra serveis d'àudio identificant les necessitats de distribució i adaptant els formats.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra7.md).
+
 !!! abstract "A7 · Serveis d'àudio i telefonia IP (7 h)"
     - **Pt7.1** FreePBX 17 (Debian 12) a la zona taronja amb un mínim de 2 extensions: softphone, telèfon Cisco (amb obertura de ports o VPN) i bústia de veu.
     - **Pt7.2** Captura d'una trucada amb Wireshark i reproducció del flux RTP.

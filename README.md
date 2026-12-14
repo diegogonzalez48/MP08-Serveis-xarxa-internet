@@ -2,19 +2,22 @@
 
 **🌐 Web dels apunts: <https://diegogonzalez48.github.io/MP08-Serveis-xarxa-internet/>**
 
-Apunts de teoria del mòdul **MP08 (0375) Serveis de xarxa i internet** del CFGS ASIX, organitzats
-per resultats d'aprenentatge (RA1–RA8). Exemples per a **Ubuntu Server 26.04 LTS**, Zentyal 8.1 i FreePBX 17, amb AlmaLinux 10 com a ampliació opcional.
+Apunts del mòdul **MP08 (0375) Serveis de xarxa i internet** del CFGS ASIX, en dues seccions per a cada
+resultat d'aprenentatge (RA1–RA8):
 
-| RA | Tema |
-| --- | --- |
-| [RA1](docs/ra1-dns.md) | Resolució de noms (DNS) |
-| [RA2](docs/ra2-dhcp.md) | Configuració automàtica (DHCP) |
-| [RA3](docs/ra3-web.md) | Servidors web |
-| [RA4](docs/ra4-transferencia.md) | Transferència de fitxers |
-| [RA5](docs/ra5-correu.md) | Correu electrònic |
-| [RA6](docs/ra6-missatgeria.md) | Missatgeria instantània, notícies i llistes |
-| [RA7](docs/ra7-audio.md) | Àudio |
-| [RA8](docs/ra8-video.md) | Vídeo |
+- **Teoria (continguts oficials)**: teoria genèrica i àmplia, amb els títols literals dels continguts del currículum.
+- **Guia del laboratori**: posada en pràctica amb **Ubuntu Server 26.04 LTS**, Zentyal 8.1 i FreePBX 17, amb AlmaLinux 10 com a ampliació opcional.
+
+| RA | Teoria (contingut oficial) | Guia del laboratori |
+| --- | --- | --- |
+| RA1 | [1. Serveis de noms de dominis](docs/teoria/ra1.md) | [DNS](docs/ra1-dns.md) |
+| RA2 | [2. Configuració automàtica de xarxa](docs/teoria/ra2.md) | [DHCP](docs/ra2-dhcp.md) |
+| RA3 | [3. Servidors web](docs/teoria/ra3.md) | [Servidors web](docs/ra3-web.md) |
+| RA4 | [4. Transferència de fitxers](docs/teoria/ra4.md) | [Transferència de fitxers](docs/ra4-transferencia.md) |
+| RA5 | [5. Correu electrònic](docs/teoria/ra5.md) | [Correu electrònic](docs/ra5-correu.md) |
+| RA6 | [6. Missatgeria, notícies i llistes](docs/teoria/ra6.md) | [Missatgeria, notícies i llistes](docs/ra6-missatgeria.md) |
+| RA7 | [7. Servei d'àudio](docs/teoria/ra7.md) | [Àudio](docs/ra7-audio.md) |
+| RA8 | [8. Servei de vídeo](docs/teoria/ra8.md) | [Vídeo](docs/ra8-video.md) |
 
 ## Web
 

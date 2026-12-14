@@ -2,6 +2,9 @@
 
 > **RA6.** Administra serveis de missatgeria instantània, notícies i llistes de distribució, verificant i assegurant l'accés dels usuaris.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra6.md).
+
 !!! abstract "A6 · Missatgeria instantània, notícies i llistes de distribució (6 h)"
     - **Pt6.1** Jabber de Zentyal (domini, SSL, sales MUC, llista de contactes compartida); xat del grup amb Gajim, Pidgin i Profanity.
     - **Pt6.2** Servidor de notícies INN2 o leafnode a Ubuntu amb grups locals; client slrn o Thunderbird.

@@ -2,6 +2,9 @@
 
 > **RA4.** Administra serveis de transferència de fitxers assegurant i limitant l'accés a la informació.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra4.md).
+
 !!! abstract "A4 · Transferència segura de fitxers (5 h)"
     - **Pt4.1** SFTP engabiat a Amazon per a dos usuaris (`Match Group`, `ChrootDirectory`, `internal-sftp`) amb accés als seus llocs virtuals.
     - **Pt4.2** vsftpd amb FTPS: usuaris locals engabiats, anònim de només lectura, rang passiu, quotes i captura dels modes actiu i passiu.

@@ -2,6 +2,9 @@
 
 > **RA2.** Administra serveis de configuració automàtica, identificant-los i verificant la correcta assignació dels paràmetres.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra2.md).
+
 !!! abstract "A2 · Configuració automàtica de xarxa i arrencada per xarxa (7 h)"
     - **Pt2.1** Kea DHCPv4 al rang assignat de la xarxa amfitriona (*host-only*): opcions bàsiques i reserves per MAC.
     - **Pt2.2** Opcions PXE (`next-server`, `boot-file-name`) i servei TFTP: arrencada per xarxa de Puppy Linux o netboot de Debian.

@@ -2,6 +2,9 @@
 
 > **RA8.** Administra serveis de vídeo identificant les necessitats de distribució i adaptant els formats.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra8.md).
+
 !!! abstract "A8 · Serveis de vídeo i videoconferència (5 h)"
     - **Pt8.1** El mateix vídeo en diversos formats amb ffmpeg, pàgina HTML5 amb `<video>`, captura del trànsit i vodcast RSS.
     - **Pt8.2** MediaMTX rep l'emissió d'OBS Studio (RTMP) i la serveix per HLS i WebRTC.

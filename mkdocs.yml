@@ -36,7 +36,17 @@ theme:
 nav:
   - Inici: index.md
   - Laboratori: laboratori.md
-  - Resultats d'aprenentatge:
+  - Teoria (continguts oficials):
+      - teoria/index.md
+      - "1. Serveis de noms de dominis": teoria/ra1.md
+      - "2. Configuració automàtica de xarxa": teoria/ra2.md
+      - "3. Servidors web": teoria/ra3.md
+      - "4. Transferència de fitxers": teoria/ra4.md
+      - "5. Correu electrònic": teoria/ra5.md
+      - "6. Missatgeria, notícies i llistes": teoria/ra6.md
+      - "7. Servei d'àudio": teoria/ra7.md
+      - "8. Servei de vídeo": teoria/ra8.md
+  - Guia del laboratori:
       - "RA1 · DNS": ra1-dns.md
       - "RA2 · DHCP": ra2-dhcp.md
       - "RA3 · Servidors web": ra3-web.md

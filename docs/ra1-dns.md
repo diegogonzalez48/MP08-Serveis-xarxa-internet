@@ -2,6 +2,9 @@
 
 > **RA1.** Administra serveis de resolució de noms, analitzant-los i garantint la seguretat del servei.
 
+!!! tip "Teoria genèrica"
+    La teoria completa d'aquest RA, ordenada amb els títols oficials del currículum i independent del laboratori, és a [Teoria (continguts oficials)](teoria/ra1.md).
+
 !!! abstract "A1 · Servei DNS amb domini propi (12 h)"
     - **Pt1.1** Primari BIND 9 a `us1` amb les zones directa i inversa del domini propi i tots els equips del projecte.
     - **Pt1.2** Reexpedidors (DNS del centre `172.30.5.6` i `8.8.8.8`), memòria cau i secundari a `us2` amb transferència protegida amb TSIG.
