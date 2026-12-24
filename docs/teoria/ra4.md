@@ -282,6 +282,132 @@ El criteri 4.9 demana documentar el servei: protocols oferts i ports; tipus d'us
 de carpetes i permisos; quotes i límits; configuració del tallafoc (rang passiu si hi ha FTPS); clients
 recomanats per als usuaris i instruccions de connexió; i on són els registres.
 
+## Aprofundiment
+
+### Una sessió FTP, ordre per ordre
+
+Descàrrega anònima d'un fitxer (sessió real amb vsftpd; `<` és el servidor i `>`, el client):
+
+```text
+< 220 (vsFTPd 3.0.5)
+> USER anonymous
+< 331 Please specify the password.
+> PASS ftp@example.com
+< 230 Login successful.
+> EPSV
+< 229 Entering Extended Passive Mode (|||40061|)
+  … el client obre la segona connexió, al port 40061 …
+> TYPE I
+< 200 Switching to Binary mode.
+> RETR a.txt
+< 150 Opening BINARY mode data connection for a.txt (5 bytes).
+< 226 Transfer complete.
+```
+
+Es veuen les **dues connexions**: la de control continua oberta i la de dades s'obre al port anunciat, dins del rang 40000–40100 configurat. També es
+veu que l'usuari i la contrasenya viatgen **en clar**.
+
+| Família | Significat | Exemples |
+| --- | --- | --- |
+| 1xx | Comença, espera | 150 |
+| 2xx | Correcte | 220, 226, 230 |
+| 3xx | Falta informació | 331 (contrasenya) |
+| 4xx | Error temporal | 425 (no pot obrir el canal de dades), 421 |
+| 5xx | Error permanent | 530 (no autenticat), 550 (fitxer o permís) |
+
+Un **425** apunta al tallafoc o al rang passiu; un **530**, a les credencials; un **550**, als permisos o a la ruta.
+
+### Muntar un SFTP engabiat sense errades
+
+L'ordre dels permisos és el que més falla:
+
+```bash
+groupadd sftpusers
+useradd -G sftpusers -d /pujades -s /usr/sbin/nologin client1
+install -d -o root    -g root      -m 755 /srv/sftp/client1            # la gàbia: de root i no escrivible
+install -d -o client1 -g sftpusers -m 750 /srv/sftp/client1/pujades    # aquí sí que hi escriu
+sshd -t && systemctl reload ssh
+```
+
+| Missatge | On surt | Causa |
+| --- | --- | --- |
+| `client_loop: send disconnect: Broken pipe` just després d'entrar | Client | Gàbia amb permisos incorrectes |
+| `fatal: bad ownership or modes for chroot directory` | Registre del servidor | El mateix, ben explicat: algun directori del camí no és de `root` o és escrivible |
+| `This service allows sftp connections only.` | Client amb `ssh` | Correcte: `ForceCommand` funciona |
+| `Permission denied` en pujar a `/` | Client | Correcte: ha de pujar a `pujades` |
+
+Tots els directoris **del camí** fins a la gàbia han de ser de `root`, no només l'últim.
+
+### Claus limitades per a transferències automàtiques
+
+Una còpia nocturna no pot escriure cap contrasenya. Es crea una clau **sense frase de pas i amb un sol ús**, i es limita a `authorized_keys`:
+
+```text
+restrict,from="192.0.2.10",command="internal-sftp -d /pujades" ssh-ed25519 AAAA… copia@erp
+```
+
+`restrict` desactiva terminal, túnels i reenviaments; `from` limita l'origen, i `command` fixa què pot fer. Si algú roba la clau, només pot pujar fitxers, des
+d'una sola màquina.
+
+### Quotes pas a pas (ext4)
+
+```bash
+# /etc/fstab: opcions usrquota,grpquota al sistema de fitxers i tornar-lo a muntar
+quotacheck -cug /srv && quotaon /srv
+setquota -u client1 1000000 1200000 0 0 /srv      # tou 1 GB, dur 1,2 GB, en blocs d'1 KB; fitxers sense límit
+repquota -s /srv
+```
+
+Quan l'usuari passa del límit **tou** comença el període de gràcia (set dies per defecte). Si no baixa abans que s'acabi, el tou actua com a dur. El límit
+**dur** no es pot superar mai.
+
+### Quant triga una transferència
+
+Temps = mida en bits / velocitat efectiva. Un fitxer de 20 GB per una línia de 300 Mbit/s amb un rendiment del 85 %: 160·10⁹ / 255·10⁶ ≈ **627 s**, uns deu minuts i
+mig.
+
+Amb **molts fitxers petits** domina la latència, no l'amplada de banda. 50 000 fitxers de 4 KB amb 30 ms d'anada i tornada, i dues peticions per fitxer, són
+50 000 × 0,06 = 3000 s, tot i que només són 200 MB. Solució: empaquetar-los amb `tar`, o `rsync`, que encadena les peticions.
+
+### Comprovar que ha arribat bé
+
+```bash
+sha256sum *.iso > SHA256SUMS          # a l'origen
+sha256sum -c SHA256SUMS               # al destí: «imatge.iso: OK»
+```
+
+El resum detecta **errors**. Contra una **manipulació** no serveix si l'atacant pot canviar també el fitxer de resums: aleshores cal una signatura (GPG).
+
+### Taula de diagnòstic
+
+| Símptoma | Causa probable | Prova |
+| --- | --- | --- |
+| Entra però no llista | Rang passiu tancat o mode actiu darrere de NAT | `curl -v`, i mirar a quin port vol connectar |
+| Anuncia una adreça privada | Falta `pasv_address` | Resposta 227 |
+| SFTP: tanca en entrar | Permisos de la gàbia | `journalctl -u ssh` |
+| Fitxers pujats que el web no pot llegir | Màscara massa restrictiva | `ls -l`, `umask` |
+| Text amb salts de línia estranys | Mode ASCII o binari mal triat | `file fitxer` |
+| *Host key verification failed* | Clau del servidor canviada: reinstal·lació o atac | Comparar l'empremta per un altre canal |
+
+## Exercicis resolts
+
+??? example "1. Desxifrar un PASV"
+    El servidor respon `227 Entering Passive Mode (10,0,0,21,195,149)`. A on connectarà el client i per què fallarà des d'Internet?
+
+    A 10.0.0.21, port 195·256 + 149 = **50069**. És una adreça privada: cal `pasv_address` amb la pública. Alguns clients ho corregeixen sols fent
+    servir l'adreça del canal de control.
+
+??? example "2. Triar permisos"
+    Tres proveïdors han de deixar factures en un servidor sense veure les dels altres, i Administració les ha de llegir i esborrar.
+
+    Un usuari per proveïdor, engabiat a la seva carpeta, amb `pujades` propietat del proveïdor i grup `administracio`, mode `2770`. El bit *setgid* fa que els
+    fitxers nous heretin el grup, i una màscara `007` deixa que Administració els gestioni.
+
+??? example "3. FTPS o SFTP?"
+    Un banc exigeix «FTP segur» i certificat X.509. Què vol?
+
+    FTPS: els certificats X.509 són propis de TLS. SFTP fa servir claus SSH. Caldrà obrir el port de control i **tot** el rang passiu al tallafoc.
+
 ## Glossari
 
 | Terme | Definició breu |

@@ -25,6 +25,7 @@ triades per al curs (Ubuntu Server, BIND, Kea, Apache, Nginx, Zentyal, FreePBX, 
 2. **Complements**: criteris d'avaluació que no tenen un contingut orientatiu propi (per exemple, el servei de
    notícies, la videoconferència, el monitoratge web o la documentació del servei). Estan marcats perquè es vegi
    que no formen part de la llista oficial de continguts, però sí dels criteris que s'avaluen.
-3. **Glossari** i **autoavaluació** amb les respostes desplegables.
-4. **Relació amb els criteris d'avaluació**: cada criteri oficial amb l'apartat on es treballa.
-5. **Per saber-ne més**: RFC i documentació de referència.
+3. **Aprofundiment**, amb sortides reals, casos i taules de diagnòstic, i **exercicis resolts**.
+4. **Glossari** i **autoavaluació** amb les respostes desplegables.
+5. **Relació amb els criteris d'avaluació**: cada criteri oficial amb l'apartat on es treballa.
+6. **Per saber-ne més**: RFC i documentació de referència.

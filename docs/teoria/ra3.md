@@ -275,8 +275,9 @@ Aquesta última depèn dels **certificats digitals X.509** (criteri 3.6).
 - La **clau pública** del servidor (la privada es queda al servidor i no es comparteix mai).
 - Els **noms** per als quals és vàlid, a l'extensió *Subject Alternative Name* (SAN). Pot incloure diversos noms
   o un comodí (`*.example.com`, vàlid per a un sol nivell).
-- El **període de validesa**. Els certificats públics són cada cop més curts: els navegadors i les CA han acordat
-  reduir-los progressivament fins a 47 dies (el 2029).
+- El **període de validesa**. Els certificats públics són cada cop més curts, per acord dels navegadors i les
+  CA: màxim **200 dies** des del 15 de març de 2026, **100** des del 15 de març de 2027 i **47** des del 15 de març de 2029.
+  Per això la renovació ha de ser **automàtica**.
 - L'**emissor** i la seva **signatura**.
 
 ### Infraestructura de clau pública (PKI) i cadena de confiança
@@ -368,7 +369,7 @@ El criteri 3.7 demana establir mecanismes per assegurar les comunicacions. Un co
 | HSTS | Capçalera `Strict-Transport-Security: max-age=31536000` perquè el navegador no torni a usar HTTP |
 | Capçaleres de seguretat | `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy` |
 | Galetes | Atributs `Secure`, `HttpOnly` i `SameSite` |
-| Grapat OCSP | El servidor adjunta l'estat del certificat |
+| Grapat OCSP | El servidor adjunta l'estat del certificat, si la CA encara ofereix OCSP (Let's Encrypt el va retirar el 2025) |
 
 Per triar la configuració hi ha generadors de referència, com el de Mozilla, i analitzadors externs que puntuen
 el servidor. La seguretat de les aplicacions web (injeccions, sessions) es treballa al mòdul C037.
@@ -409,6 +410,152 @@ El criteri 3.9 demana analitzar els registres per a estadístiques i resolució 
 El criteri 3.10 demana documentar la instal·lació, la configuració i recomanacions d'ús: llocs i noms servits,
 mòduls actius, certificats i la seva renovació, control d'accés, ubicació dels registres, monitoratge configurat
 i procediment de recuperació.
+
+## Aprofundiment
+
+### Què passa quan s'obre una pàgina HTTPS
+
+```text
+ Client                                                        Servidor
+   │ TCP: SYN ─────────────────────────────────────────────────▶ │
+   │ ◀───────────────────────────────────────────────── SYN-ACK  │
+   │ ACK + ClientHello (versions, xifratges, SNI, ALPN, clau) ──▶ │
+   │ ◀─── ServerHello (clau) + {certificat, signatura, Finished}  │
+   │ {Finished} + petició HTTP xifrada ─────────────────────────▶ │
+   │ ◀──────────────────────────────────────── resposta xifrada  │
+```
+
+Amb **TLS 1.3** n'hi ha prou amb **una** anada i tornada abans d'enviar la petició (amb TLS 1.2 en calien dues). Entre claus, el que ja va xifrat:
+a TLS 1.3 també el certificat. El que un observador encara veu és l'adreça IP i l'**SNI**, és a dir, el nom del lloc.
+
+- **SNI** diu quin lloc es demana, i el servidor tria el certificat.
+- **ALPN** negocia la versió d'HTTP (`h2` o `http/1.1`).
+- Les claus de sessió són **efímeres**: si algú roba la clau privada demà, no pot desxifrar el trànsit gravat avui.
+
+`curl -v` ho mostra tot (sortida real, retallada):
+
+```text
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384
+* ALPN: server accepted h2
+*  subject: CN=www.example.com
+*  expire date: Mar 24 10:26:52 2027 GMT
+*  issuer: CN=Exemple Intermedia CA
+< HTTP/2 200
+< strict-transport-security: max-age=31536000
+```
+
+### La cadena de certificats, quan falla
+
+Un mateix servidor amb dues configuracions: una envia `fullchain.pem` (certificat + intermèdia) i l'altra, només el certificat.
+
+```text
+$ openssl s_client -connect www.example.com:443 -servername www.example.com </dev/null
+Certificate chain
+ 0 s:CN = www.example.com          i:CN = Exemple Intermedia CA
+ 1 s:CN = Exemple Intermedia CA    i:CN = Exemple Root CA
+Verify return code: 0 (ok)
+```
+
+Sense la intermèdia, el client no pot enllaçar el certificat amb una arrel que conegui:
+
+```text
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+```
+
+**El mateix missatge** surt si falta la intermèdia o si el client no confia en l'arrel. Per distingir-ho es mira la cadena que envia el servidor: si
+només hi ha l'element 0, és culpa del servidor.
+
+| Missatge del navegador o de `curl` | Causa |
+| --- | --- |
+| *unable to get local issuer certificate* | Falta la intermèdia o CA no instal·lada |
+| *no alternative certificate subject name matches* | El nom demanat no és al SAN |
+| *certificate has expired* | Caducat, o rellotge del client malament |
+| *self-signed certificate* | Certificat autosignat |
+
+### Redirecció i lloc per defecte
+
+```nginx
+server { listen 80 default_server;  return 444; }          # peticions per IP o amb un nom desconegut
+server { listen 80;  server_name www.example.com example.com;
+         return 301 https://www.example.com$request_uri; }  # conserva el camí i la consulta
+```
+
+```text
+$ curl -I 'http://www.example.com/docs?x=1'
+HTTP/1.1 301 Moved Permanently
+Location: https://www.example.com/docs?x=1
+$ curl http://192.0.2.80/
+curl: (52) Empty reply from server
+```
+
+`301` és permanent i els navegadors **el recorden**: mentre es fan proves, millor `302`. El codi 444 és propi de Nginx i vol dir «tanca sense
+contestar».
+
+### Proxy invers
+
+El servidor web rep les peticions i les passa a una aplicació interna:
+
+```nginx
+location /app/ {
+    proxy_pass http://127.0.0.1:3000/;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Sense `X-Forwarded-For`, l'aplicació registra **totes** les visites com a `127.0.0.1`. Sense `X-Forwarded-Proto`, creu que l'han visitada
+per HTTP i pot fer un bucle de redireccions. Un `502 Bad Gateway` vol dir que el proxy funciona i l'aplicació no respon; un `504`, que
+ha trigat massa.
+
+### Memòria cau del navegador
+
+| Capçalera | Efecte |
+| --- | --- |
+| `Cache-Control: max-age=31536000, immutable` | Un any sense preguntar: per a fitxers amb la versió al nom (`app.4f2a.css`) |
+| `Cache-Control: no-cache` | Es pot guardar, però s'ha de revalidar sempre |
+| `Cache-Control: no-store` | No es guarda mai: dades privades |
+| `ETag` / `Last-Modified` | Permeten revalidar: si no ha canviat, `304` sense cos |
+
+### Dimensionar els processos
+
+A Apache, cada petició simultània ocupa un treballador. Amb `prefork` i `mod_php`, un procés pot ocupar uns 40 MB. Si el servidor té 4 GB i se'n
+reserven 1,5 per al sistema i la base de dades: 2500 / 40 ≈ **62 processos** (`MaxRequestWorkers 60`). Posar-ne més no el fa més ràpid: quan la memòria
+s'acaba, el servidor fa servir l'espai d'intercanvi i s'alenteix del tot. Els models per esdeveniments (`event`, Nginx) no lliguen un procés a cada
+connexió i n'admeten moltes més.
+
+### Mètode de diagnòstic
+
+| Símptoma | Prova | Causa probable |
+| --- | --- | --- |
+| No connecta | `ss -ltnp`, tallafoc, `curl -v` des del mateix servidor | Servei aturat, port o tallafoc |
+| Surt un altre lloc | `curl -H 'Host: …'`, `apachectl -S` o `nginx -T` | `server_name` mal escrit o lloc no activat |
+| `403` | Registre d'errors, `namei -l ruta` | Permisos en algun directori del camí, o SELinux |
+| `404` d'un fitxer que hi és | `DocumentRoot` efectiu | Arrel equivocada o majúscules |
+| `500` | Registre de l'aplicació o de PHP | Error del codi o `.htaccess` incorrecte |
+| Lent només a estones | Estat del servidor, `%{time_total}` de `curl` | Treballadors esgotats o base de dades |
+
+## Exercicis resolts
+
+??? example "1. Llegir un registre"
+    ```text
+    203.0.113.9 - - [14/Dec/2026:10:02:11 +0100] "GET /wp-login.php HTTP/1.1" 404 196 "-" "python-requests/2.32"
+    203.0.113.9 - - [14/Dec/2026:10:02:11 +0100] "GET /.env HTTP/1.1" 404 196 "-" "python-requests/2.32"
+    ```
+
+    Un robot busca fitxers vulnerables: moltes rutes habituals, el mateix segon i un agent que no és un navegador. Els `404` diuen que no ha trobat
+    res. Si algun fos `200`, caldria mirar què s'ha servit. Rànquing d'adreces: `awk '$9==404{print $1}' access.log | sort | uniq -c | sort -rn`.
+
+??? example "2. Quin repte ACME?"
+    a) `www.example.com`, públic. b) `*.example.com`. c) `erp.intern.example.com`, sense accés des d'Internet.
+
+    a) HTTP-01, el més senzill. b) DNS-01, l'únic que admet comodins. c) DNS-01: la CA consulta el DNS públic i no necessita arribar al servidor.
+
+??? example "3. Calendari de renovació"
+    Amb certificats de 47 dies, quantes renovacions l'any té un servidor si es renoven quan queda un terç de vida?
+
+    Es renoven cada 31 dies aproximadament: unes **12 l'any**. Amb 40 certificats són 470 renovacions, impossibles de fer a mà. Cal automatitzar-les **i**
+    vigilar des de fora la data de caducitat, perquè la renovació pot fallar en silenci o no recarregar el servidor.
 
 ## Glossari
 

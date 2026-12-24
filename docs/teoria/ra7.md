@@ -269,6 +269,133 @@ El criteri 7.8 demana documentar la instal·lació i administració del servidor
 del pòdcast i procediment de publicació d'episodis, reproductors recomanats i, si n'hi ha, extensions, troncals i
 pla de marcatge de la telefonia.
 
+## Aprofundiment
+
+### El mateix àudio en cinc formats
+
+Seixanta segons en estèreo a 48 kHz, codificats amb FFmpeg (mides reals):
+
+| Format | Tipus | Mida | Flux mitjà | Respecte del WAV |
+| --- | --- | --- | --- | --- |
+| WAV (PCM 16 bits) | Sense compressió | 11 520 078 B | 1 536 kbit/s | 100 % |
+| FLAC | Sense pèrdua | 3 382 038 B | 451 kbit/s | 29 % |
+| MP3 | Amb pèrdua | 1 441 197 B | 192 kbit/s | 12,5 % |
+| AAC | Amb pèrdua | 974 076 B | 130 kbit/s | 8,5 % |
+| Opus | Amb pèrdua | 384 832 B | 51 kbit/s | 3,3 % |
+
+El WAV es calcula sense ordinador: 48 000 × 16 bits × 2 canals × 60 s = 92,16 Mbit = 11 520 000 B; els 78 bytes de més són la capçalera. A Opus se li
+havien demanat 64 kbit/s i n'ha gastat 51: és de **flux variable** i s'adapta a la dificultat del so. La reducció de FLAC també depèn del contingut.
+
+!!! warning "Mai de pèrdua a pèrdua"
+    Convertir un MP3 a AAC suma els defectes de tots dos. S'arxiva l'original en FLAC o WAV i **cada** versió es genera des d'aquest original. Convertir un MP3 a
+    FLAC ocupa més i no recupera res.
+
+### El volum percebut
+
+Dos fitxers amb el mateix pic poden sonar molt diferent. Per això es mesura la **sonoritat integrada** en LUFS (EBU R 128), en dues passades:
+
+```bash
+ffmpeg -i episodi.wav -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=summary -f null -
+```
+
+```text
+Input Integrated:    -27.6 LUFS
+Input True Peak:     -22.6 dBTP
+```
+
+Aquest àudio està 11,6 dB per sota dels −16 LUFS habituals als pòdcasts (la radiodifusió europea fa servir −23). La segona passada aplica la correcció amb els
+valors mesurats.
+
+### Icecast pas a pas
+
+```text
+ font (micròfon, llista)  ──▶  Icecast  ──▶  oients
+   butt, Liquidsoap, ffmpeg      /radio.opus      navegador, VLC
+```
+
+```bash
+ffmpeg -re -i musica.flac -c:a libopus -b:a 96k -content_type audio/ogg \
+       -f ogg icecast://source:********@radio.example.com:8000/radio.opus
+curl -sI http://radio.example.com:8000/radio.opus     # Content-Type: audio/ogg
+```
+
+- `-re` llegeix a velocitat real. Sense aquesta opció, FFmpeg enviaria tota la cançó en segons.
+- La contrasenya de **font** només permet emetre; la d'**administració** és una altra i no s'ha de compartir amb els locutors.
+- El **punt de muntatge de reserva** (*fallback mount*) passa els oients a una altra font si la principal cau, i els retorna quan torna.
+
+### HTTP continu o HLS?
+
+| | Icecast (HTTP continu) | HLS |
+| --- | --- | --- |
+| Retard | De segons a desenes de segons | Del mateix ordre o més: uns quants segments |
+| Canvi de xarxa del mòbil | Es talla | El reproductor continua demanant segments |
+| CDN | Calen relés | Fitxers corrents: qualsevol CDN |
+| Metadades (títol) | Dins del flux | Possible, amb més feina |
+| Oients al moment | El servidor ho sap | S'ha de deduir dels registres |
+
+### Veu sobre IP: quant ocupa una trucada
+
+Una trucada G.711 genera 64 kbit/s, però viatja en 50 paquets per segon amb capçaleres. Per cada paquet: 160 bytes de veu + 40 (IP, UDP i RTP) + 18
+d'Ethernet = 218 bytes.
+
+> 218 × 8 × 50 = **87,2 kbit/s** en cada sentit.
+
+| Còdec | Càrrega per paquet | A Ethernet | Qualitat |
+| --- | --- | --- | --- |
+| G.711 | 160 B | 87,2 kbit/s | Telefònica |
+| Opus a 24 kbit/s | 60 B | 47,2 kbit/s | Banda ampla |
+| G.729 | 20 B | 31,2 kbit/s | Telefònica, comprimida |
+
+Amb G.729 la veu s'ha comprimit vuit vegades, però el trànsit només es redueix a un terç: **les capçaleres pesen més que la veu**.
+
+### Una trucada SIP, pas a pas
+
+```text
+ Anna (101)            Centraleta             Pau (102)
+   │ INVITE + SDP ───────▶ │                      │
+   │ ◀──────── 100 Trying  │ INVITE + SDP ──────▶ │
+   │ ◀─────── 180 Ringing  │ ◀─────── 180 Ringing │  (sona)
+   │ ◀────── 200 OK + SDP  │ ◀────── 200 OK + SDP │  (despenja)
+   │ ACK ────────────────▶ │ ACK ───────────────▶ │
+   │ ◀═════════════════ veu: RTP / SRTP ════════▶ │
+   │ BYE ────────────────▶ │ BYE ───────────────▶ │
+```
+
+La senyalització (SIP) i la veu (RTP) van per camins i ports diferents. Per això una trucada pot **establir-se i no sentir-se**: SIP passa i RTP no.
+L'adreça on s'espera la veu és dins de l'SDP (`c=IN IP4 …`). Si hi surt una adreça privada, l'altre extrem hi envia la veu i es perd.
+
+### Taula de diagnòstic
+
+| Símptoma | Prova | Causa probable |
+| --- | --- | --- |
+| La ràdio es talla cada pocs segons | Flux × oients contra la línia | Amplada de banda insuficient o CPU de la font |
+| 404 al punt de muntatge | Pàgina d'estat d'Icecast | La font no està connectada |
+| El navegador no reprodueix i VLC sí | Consola del navegador | Contingut HTTP dins d'una pàgina HTTPS, còdec o tipus MIME |
+| El pòdcast no s'actualitza | Validador del fil, `guid`, data | `guid` repetit, XML mal format o data futura |
+| Telèfon sense registrar (`401` o `403`) | Registre de la centraleta | Un primer `401` és normal (repte); si es repeteix, credencials |
+| Veu en un sol sentit | SDP i captura de RTP | NAT o ports RTP filtrats |
+| Veu entretallada | Fluctuació i pèrdua a RTCP | Falta de QoS o Wi-Fi saturada |
+
+## Exercicis resolts
+
+??? example "1. Dimensionar una ràdio"
+    Una emissora ofereix 96 i 192 kbit/s. Preveu 400 oients: 70 % a la qualitat baixa. Quina línia necessita?
+
+    280 × 96 = 26,88 Mbit/s; 120 × 192 = 23,04 Mbit/s; total 49,92 Mbit/s. Amb un 15 % de capçaleres, **57,4 Mbit/s** de pujada. En un mes emetent
+    contínuament amb la meitat d'oients de mitjana: 24,96 Mbit/s × 2 592 000 s / 8 ≈ **8,1 TB** de trànsit.
+
+??? example "2. Espai d'un pòdcast"
+    40 episodis l'any de 45 minuts. Original en WAV estèreo a 48 kHz i 24 bits; publicació en MP3 a 128 kbit/s.
+
+    Original: 48 000 × 24 × 2 = 2,304 Mbit/s → 777,6 MB per episodi, 31,1 GB l'any. Publicat: 43,2 MB per episodi, 1,73 GB l'any. Si cada episodi es descarrega
+    2 000 vegades: 43,2 MB × 2 000 = 86,4 GB per episodi.
+
+??? example "3. Troncal per a 20 trucades"
+    Quina capacitat cal reservar per a 20 trucades G.711 simultànies?
+
+    20 × 87,2 = **1,74 Mbit/s en cada sentit**. Es reserva a la QoS amb un petit marge (uns 2 Mbit/s) i es limita el nombre de trucades de la troncal:
+    la trucada número 21 no ha de degradar les altres vint.
+
 ## Glossari
 
 | Terme | Definició breu |

@@ -71,8 +71,8 @@ Regles de nomenclatura (criteri 1.3):
 
 - Cada **etiqueta** té d'1 a 63 octets; el nom complet, com a màxim 255 octets.
 - Per als noms de màquina es recomana la regla LDH: lletres, dígits i guió, sense començar ni acabar amb guió.
-  Els **noms internacionalitzats** (amb accents, com `exemple.cat` amb `ç`) es codifiquen en ASCII amb
-  *Punycode* (prefix `xn--`).
+  Els **noms internacionalitzats** (amb accents o lletres com la `ç`) es codifiquen en ASCII amb *Punycode* (prefix
+  `xn--`): `barça.example` viatja com a `xn--bara-2oa.example`.
 - No es distingeix entre majúscules i minúscules: `WWW.Example.COM` i `www.example.com` són el mateix nom.
 - Un nom **complet** (FQDN, *Fully Qualified Domain Name*) acaba, formalment, amb un punt que representa l'arrel:
   `www.example.com.`. Als fitxers de zona aquest punt és obligatori; si falta, el servidor hi afegeix el nom de la zona.
@@ -222,9 +222,10 @@ serveixen i, si cal, les seves adreces de cola.
 | Infraestructura | `.arpa` | Resolució inversa (`in-addr.arpa`, `ip6.arpa`) i altres usos tècnics |
 | Reservats | `.example`, `.test`, `.invalid`, `.localhost` | No es delegaran mai (RFC 2606); útils per a proves |
 
-Per a xarxes internes, el nom recomanat és `home.arpa` (RFC 8375) o un subdomini d'un domini propi
-(per exemple `intern.example.com`). Inventar-se TLD (`.lan`, `.local`, `.corp`) pot xocar amb mDNS o amb
-futurs TLD reals.
+Per a xarxes internes, el més recomanable és un subdomini d'un domini propi (per exemple `intern.example.com`), que
+permet obtenir certificats públics. Si no se'n té cap, hi ha `home.arpa` per a xarxes domèstiques (RFC 8375) i `.internal`,
+que l'ICANN va reservar el 2024 per a ús privat. Inventar-se altres TLD (`.lan`, `.corp`) pot xocar amb futurs TLD reals, i
+`.local` xoca amb mDNS.
 
 ### Dominis de segon nivell i successius
 
@@ -422,6 +423,166 @@ El criteri 1.10 demana documentar la instal·lació i la configuració. Una bona
 mapa de servidors i rols (primari, secundaris, recursius, reexpedidors); zones i qui les administra; polítiques
 (qui pot fer recursió, transferències, actualitzacions); claus TSIG i DNSSEC (on són, sense copiar-ne el
 secret, i quan es renoven); procediment per afegir registres i incrementar el sèrie; i proves de verificació.
+
+## Aprofundiment
+
+### Llegir una resposta de `dig`
+
+Saber llegir la capçalera estalvia hores. Quatre consultes al mateix servidor autoritari (sortides reals, retallades):
+
+```text
+$ dig @ns1.example.com www.example.com A
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 29502
+;; flags: qr aa rd; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+www.example.com.    3600  IN  CNAME  web1.example.com.
+web1.example.com.   3600  IN  A      192.0.2.80
+```
+
+- `aa`: resposta **autoritària**. Un recursiu que contesta de la memòria cau no la porta.
+- `rd` sense `ra`: s'ha demanat recursió i el servidor no l'ofereix. És el que ha de fer un autoritari públic.
+- Dues respostes: el servidor segueix el CNAME perquè el nom canònic és a la mateixa zona.
+
+```text
+$ dig @ns1.example.com intranet.bcn.example.com A
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 2
+;; AUTHORITY SECTION:
+bcn.example.com.      3600  IN  NS  ns1.bcn.example.com.
+;; ADDITIONAL SECTION:
+ns1.bcn.example.com.  3600  IN  A   198.51.100.53
+```
+
+Aquí **no hi ha `aa` ni resposta**: és una **referència**. El servidor diu qui ho sap i, a la secció addicional, hi posa la cola.
+
+| Resultat | `status` | `ANSWER` | Què significa |
+| --- | --- | --- | --- |
+| Resposta | `NOERROR` | 1 o més | El nom i el tipus existeixen |
+| *NODATA* | `NOERROR` | 0, amb el SOA a l'autoritat | El nom existeix, però no té aquest tipus (per exemple, no té `AAAA`) |
+| Referència | `NOERROR` | 0, amb NS a l'autoritat | Cal preguntar a uns altres servidors |
+| Nom inexistent | `NXDOMAIN` | 0, amb el SOA | El nom no existeix amb cap tipus |
+| Rebutjat | `REFUSED` | 0 | El servidor no serveix aquesta zona ni fa recursió per a tu |
+| Fallada | `SERVFAIL` | 0 | El recursiu no ha pogut resoldre: autoritari caigut o DNSSEC trencat |
+
+Confondre *NODATA* amb `NXDOMAIN` és una errada clàssica: en el primer cas el nom està bé i falta un registre.
+
+### Delegar un subdomini pas a pas
+
+L'organització vol que la seu de Barcelona administri `bcn.example.com` al seu servidor `198.51.100.53`.
+
+1. **A la zona filla** (servidor de Barcelona) es crea la zona amb el seu SOA i els seus NS.
+2. **A la zona pare** s'afegeix la delegació i la cola:
+
+    ```text
+    bcn      IN NS  ns1.bcn
+    ns1.bcn  IN A   198.51.100.53
+    ```
+
+3. S'incrementa el sèrie del pare i es recarrega.
+4. Es comprova en tres passos: el pare dona la **referència**; el fill respon amb `aa`; un recursiu ho resol de punta a punta.
+
+Els NS del pare i els del fill han de coincidir. Si el pare apunta a un servidor que no serveix la zona, es parla de
+**delegació coixa** (*lame delegation*): algunes consultes fallen i d'altres no, segons el servidor que toqui.
+
+### Protegir les transferències amb TSIG
+
+La mateixa clau, creada amb `tsig-keygen -a hmac-sha256 xfer`, es posa als dos servidors:
+
+```text
+// Primari
+key "xfer" { algorithm hmac-sha256; secret "********"; };
+zone "example.com" { type primary; file "example.com.zone";
+    allow-transfer { key xfer; };  also-notify { 198.51.100.53; }; };
+
+// Secundari
+key "xfer" { algorithm hmac-sha256; secret "********"; };
+server 192.0.2.53 { keys { xfer; }; };
+zone "example.com" { type secondary; file "example.com.sec"; primaries { 192.0.2.53; }; };
+```
+
+Comprovació: `dig @192.0.2.53 example.com AXFR` ha de dir `; Transfer failed.`, i la mateixa ordre amb `-k xfer.key` ha de mostrar la
+zona. Els rellotges dels dos servidors han d'anar sincronitzats: TSIG porta una marca de temps i, per defecte, admet 300 segons de
+diferència.
+
+Per confirmar que el secundari està al dia es compara el sèrie dels dos: `dig @servidor example.com SOA +short`.
+
+### Vistes: respostes diferents a dins i a fora
+
+Amb **DNS dividit** (*split DNS*), `www.example.com` dona l'adreça privada als equips interns i la pública a Internet. A BIND es fa amb
+**vistes** (`view`), que trien la zona segons l'adreça de qui pregunta. Evita dependre del *NAT loopback* i no publica noms
+interns. A canvi, hi ha **dues zones per mantenir**: l'errada habitual és actualitzar-ne només una.
+
+### Errades que detecta el validador
+
+`named-checkzone` troba els problemes abans de recarregar. Missatges reals:
+
+| Errada al fitxer | Missatge |
+| --- | --- |
+| CNAME a l'àpex | `example.com: CNAME and other data` i la zona **no es carrega** |
+| MX cap a un àlies | `example.com/MX 'www.example.com' is a CNAME (illegal)`: avisa, però la zona es carrega |
+| Falta el punt final | **Cap avís**. `www IN CNAME web1.example.com` es converteix en `web1.example.com.example.com.` |
+
+El tercer és el més traïdor. Es veu amb `named-checkzone -D zona fitxer`, que mostra els noms ja completats.
+
+### DNSSEC a la pràctica
+
+Amb les versions actuals de BIND no cal gestionar les claus a mà: `dnssec-policy default;` i `inline-signing yes;` a la zona fan que el
+servidor generi les claus, signi i renovi les signatures. L'únic pas manual és **donar el registre DS al registrador**.
+
+```text
+example.com.       IN DS     23542 13 2 EEDB4E25…CAAC1298
+web1.example.com.  3600 IN A 192.0.2.80
+                   3600 RRSIG A 13 3 3600 20270123092648 20261224092648 18615 example.com. yu29g8JE…
+```
+
+`23542` i `18615` són els identificadors de la KSK i de la ZSK; `13` és l'algorisme (ECDSA P-256 amb SHA-256); les dues dates són la
+**caducitat** i l'inici de la signatura. Una signatura caducada fa que **tots els recursius que validen** responguin `SERVFAIL`,
+mentre que els que no validen continuen funcionant: el servei falla només per a una part dels usuaris.
+
+!!! info "El canvi de clau de l'arrel"
+    L'11 d'octubre de 2026 la zona arrel va passar a signar-se amb la clau **KSK-2024** (identificador 38696), i la clau anterior es
+    revoca el gener de 2027. Els recursius actualitzats l'aprenen sols (RFC 5011). Un recursiu antic o restaurat d'una còpia vella pot
+    no tenir-la i respondre `SERVFAIL` a tot. Font: [ICANN](https://www.icann.org/resources/pages/ksk-rollover-en).
+
+### Mètode de diagnòstic
+
+| Símptoma | Prova | Causa probable |
+| --- | --- | --- |
+| No resol res | `ping` a una IP; `dig @IP-del-recursiu example.com` | Xarxa o servidor DNS mal configurat al client |
+| Resol fora però no els noms interns | `dig @recursiu nom.intern` | El client fa servir un DNS públic |
+| Un canvi no es veu | `dig` a l'autoritari i al recursiu, i es comparen valor i TTL | Memòria cau, o sèrie no incrementat |
+| `SERVFAIL` | Repetir amb `+cd` (sense validar) | Si amb `+cd` funciona, DNSSEC trencat |
+| Falla de manera intermitent | Preguntar el SOA a cada NS | Un servidor desactualitzat o delegació coixa |
+| `dig` funciona i el navegador no | `getent hosts nom`, fitxer `hosts` | Memòria cau local, `hosts` o DoH del navegador |
+
+## Exercicis resolts
+
+??? example "1. Planificar una migració amb TTL"
+    `www` té un TTL de 86400 s (un dia) i divendres a les 20:00 canvia de servidor. Quan s'ha de baixar el TTL perquè el canvi es vegi en
+    cinc minuts?
+
+    El TTL nou (300) s'ha de publicar **almenys 86400 s abans**: dijous abans de les 20:00. Fins aleshores hi ha recursius que
+    guarden el valor vell amb el TTL vell. Divendres es canvia l'adreça i, a les 20:05, tothom hauria de tenir la nova. El servidor antic es
+    deixa en marxa uns dies, i després es torna a pujar el TTL.
+
+??? example "2. Escriure la zona inversa"
+    La xarxa és `198.51.100.0/24`; `mail` és `.25` i `web1`, `.80`.
+
+    ```text
+    $ORIGIN 100.51.198.in-addr.arpa.
+    $TTL 3600
+    @   IN SOA ns1.example.com. hostmaster.example.com. 2026122401 7200 3600 1209600 3600
+    @   IN NS  ns1.example.com.
+    25  IN PTR mail.example.com.
+    80  IN PTR web1.example.com.
+    ```
+
+    Tots els noms de la dreta porten punt final: sense, quedarien com `mail.example.com.100.51.198.in-addr.arpa`.
+
+??? example "3. El secundari continua amb dades velles"
+    El primari té el sèrie `2026122402` i el secundari, `2026122410`. Has editat la zona i el secundari no s'actualitza. Per què?
+
+    El secundari només transfereix si el sèrie del primari és **més gran**. Algú va posar un número massa alt i després el va abaixar.
+    Solució: posar un sèrie superior a `2026122410`, o esborrar la còpia del secundari i forçar la transferència.
 
 ## Glossari
 

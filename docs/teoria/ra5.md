@@ -41,7 +41,10 @@ C: EHLO mail.example.com
 S: 250-mx.example.net
 S: 250-STARTTLS
 S: 250 SIZE 52428800
-C: STARTTLS                          (a partir d'aquí, la sessió va xifrada)
+C: STARTTLS
+S: 220 2.0.0 Ready to start TLS      (es negocia TLS; a partir d'aquí tot va xifrat)
+C: EHLO mail.example.com             ← cal tornar a saludar: l'estat anterior s'oblida
+S: 250 mx.example.net …
 C: MAIL FROM:<anna@example.com>       ← remitent del sobre
 S: 250 OK
 C: RCPT TO:<pau@example.net>          ← destinatari del sobre
@@ -234,7 +237,7 @@ Mesures:
 | --- | --- | --- |
 | **SPF** (RFC 7208) | Registre TXT amb els servidors autoritzats a enviar: `v=spf1 mx ip4:192.0.2.25 -all` | Que l'IP que envia és a la llista (domini del sobre) |
 | **DKIM** (RFC 6376) | Clau pública a `selector._domainkey.example.com` | Que la signatura de les capçaleres i el cos és vàlida |
-| **DMARC** (RFC 7489) | Política a `_dmarc.example.com`: `v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com` | Que SPF o DKIM passen **i** coincideixen amb el domini del `From:` visible; què fer si no (res, quarantena, rebuig) i on enviar informes |
+| **DMARC** (RFC 9989, que el 2026 va substituir la 7489) | Política a `_dmarc.example.com`: `v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com` | Que SPF o DKIM passen **i** coincideixen amb el domini del `From:` visible; què fer si no (res, quarantena, rebuig) i on enviar informes |
 
 Els grans proveïdors (Gmail, Outlook) exigeixen aquests tres registres als remitents i rebutgen o envien a brossa
 el correu que no els compleix.
@@ -245,7 +248,7 @@ El criteri 5.8 demana configurar el servei de manera segura:
 
 - **TLS** a tots els serveis: SMTP (STARTTLS al 25; 587 o 465 per als clients), IMAPS 993, POP3S 995, webmail per HTTPS;
   certificat vàlid amb el nom que els clients fan servir.
-- **No permetre autenticació sense xifratge** (`disable_plaintext_auth` o equivalent).
+- **No permetre autenticació sense xifratge** (a Dovecot, `auth_allow_cleartext = no` des de la versió 2.4 i `disable_plaintext_auth = yes` a les anteriors).
 - **Xifratge obligatori entre servidors**: **MTA-STS** (RFC 8461) publica que el domini exigeix TLS amb certificat
   vàlid; **DANE** (RFC 7672) ho fa amb DNSSEC.
 - **Protecció contra força bruta**: bloqueig d'adreces amb molts errors (fail2ban), contrasenyes robustes, doble factor
@@ -259,8 +262,157 @@ El bastionat avançat del servei de correu es treballa a C037.
 
 El criteri 5.9 demana documentar el servei. Per a l'administrador: dominis, servidors i rols, registres DNS (MX, SPF,
 DKIM, DMARC, PTR), ports i certificats, filtres, quotes, còpies de seguretat i procediment per crear comptes i àlies.
-Per als usuaris: paràmetres de configuració dels clients, ús del webmail, com reconèixer el pesca (*phishing*), com
+Per als usuaris: paràmetres de configuració dels clients, ús del webmail, com reconèixer la pesca (*phishing*), com
 signar i xifrar, i la política d'ús acceptable.
+
+## Aprofundiment
+
+### El viatge d'un missatge
+
+Anna (`example.com`) escriu a Pau (`example.net`):
+
+1. El client d'Anna es connecta al **587**, xifra, s'autentica i lliura el missatge al seu servidor (MSA).
+2. El servidor el signa amb DKIM i el posa a la **cua**.
+3. El MTA pregunta al DNS el **MX** d'`example.net`, i després l'adreça d'aquest nom.
+4. Es connecta al port **25** del MX. Si no respon, prova el següent MX; si no en respon cap, el missatge es queda a la cua i es reintenta durant dies.
+5. El servidor de Pau comprova SPF, DKIM i DMARC, passa els filtres i accepta o rebutja **dins la sessió**.
+6. L'agent de lliurament (MDA) el desa a la bústia, i Pau el llegeix per **IMAP** al 993.
+
+Diagnosticar un correu perdut és trobar **en quin d'aquests sis passos s'ha aturat**.
+
+### Una sessió real amb STARTTLS
+
+Prova amb `swaks` contra un servidor Postfix (sortida real, retallada; `~>` indica trànsit xifrat):
+
+```text
+<-  220 mx.example.net ESMTP
+ -> EHLO mail.example.com
+<-  250-STARTTLS
+ -> STARTTLS
+<-  220 2.0.0 Ready to start TLS
+=== TLS started with cipher TLSv1.3:TLS_AES_256_GCM_SHA384:256
+ ~> EHLO mail.example.com
+ ~> MAIL FROM:<anna@example.com>
+<~  250 2.1.0 Ok
+ ~> RCPT TO:<pau@example.net>
+<~  250 2.1.5 Ok
+ ~> DATA
+<~  354 End data with <CR><LF>.<CR><LF>
+```
+
+El mateix servidor, quan algú de fora li demana reenviar a un tercer domini:
+
+```text
+ -> RCPT TO:<b@example.org>
+<** 554 5.7.1 <b@example.org>: Relay access denied
+```
+
+Aquest **554 és la prova que no és un relé obert**. S'ha de fer des d'una adreça que no sigui a les xarxes de confiança (`mynetworks`); des del mateix
+servidor el relé sol estar permès i la prova enganya.
+
+| Codi | Tipus | Què fa el remitent |
+| --- | --- | --- |
+| 2xx | Acceptat | El receptor passa a ser el responsable del missatge |
+| 4xx | Error **temporal** (*greylisting*, bústia plena, servidor ocupat) | El deixa a la cua i ho reintenta |
+| 5xx | Error **permanent** (no existeix, política, relé) | Torna un avís de no lliurament (*bounce*) |
+
+### Llegir les capçaleres
+
+Les capçaleres `Received:` es llegeixen **de baix a dalt**: cada servidor afegeix la seva al damunt.
+
+```text
+Authentication-Results: mx.example.net;
+    spf=pass smtp.mailfrom=example.com; dkim=pass header.d=example.com; dmarc=pass header.from=example.com
+Received: from mail.example.com (mail.example.com [192.0.2.25]) by mx.example.net with ESMTPS; Mon, 14 Dec 2026 10:02:14 +0100
+Received: from [192.168.10.20] by mail.example.com with ESMTPSA; Mon, 14 Dec 2026 10:02:12 +0100
+```
+
+- `ESMTPSA` vol dir amb TLS (`S`) i autenticat (`A`): és l'enviament del client.
+- La diferència d'hores entre salts mostra **on s'ha entretingut**.
+- Només són fiables les línies afegides **pels servidors propis**. Les anteriors les pot haver inventat el remitent.
+
+### DMARC: l'alineament, amb casos
+
+DMARC passa si **SPF o DKIM** passa **i** el domini validat coincideix amb el del `From:` visible.
+
+| Cas | SPF | DKIM | DMARC |
+| --- | --- | --- | --- |
+| Correu normal des del servidor propi | Passa, `example.com` | Passa, `example.com` | **Passa** |
+| Butlletí d'un proveïdor amb el seu domini al sobre, sense DKIM propi | Passa, `mailer.example` | No n'hi ha | **Falla**: SPF passa però no està alineat |
+| El mateix butlletí amb DKIM d'`example.com` | Passa, no alineat | Passa, `example.com` | **Passa** |
+| Reenviament automàtic a un altre compte | Falla: l'IP és la del reenviador | Passa si no s'ha modificat | **Passa** gràcies a DKIM |
+| Suplantació | Falla o no alineat | No n'hi ha | **Falla** |
+
+Desplegament prudent: `p=none` durant unes setmanes llegint els informes `rua`, corregir els enviaments legítims que fallen (factures, butlletins,
+impressores), `p=quarantine` i, al final, `p=reject`. Començar per `reject` fa perdre correu legítim.
+
+La versió de 2026 de l'estàndard (RFC 9989) troba el domini de l'organització **recorrent l'arbre del DNS** i ja no depèn d'una llista externa de sufixos. Els
+registres existents, amb `v=DMARC1`, continuen sent vàlids.
+
+!!! warning "Límits de SPF"
+    Un registre SPF admet com a màxim **10 consultes DNS** (`include`, `a`, `mx`…); si es passa, el resultat és un error permanent. I només hi pot haver **un**
+    registre SPF per domini: afegir un proveïdor vol dir ampliar el que ja hi ha, no crear-ne un altre.
+
+### La cua de sortida
+
+| Ordre (Postfix) | Ús |
+| --- | --- |
+| `mailq` o `postqueue -p` | Llistar la cua i el motiu de cada espera |
+| `postqueue -f` | Tornar-ho a provar ara |
+| `postsuper -d ID` | Esborrar un missatge |
+| `postcat -q ID` | Veure'n el contingut |
+
+Una cua que creix de cop, amb milers de missatges d'un mateix usuari, vol dir gairebé sempre un **compte compromès**. Primer es bloqueja el compte i es canvia
+la contrasenya; després es neteja la cua. Al revés, es torna a omplir.
+
+### Signar i xifrar, a la pràctica
+
+```bash
+gpg --quick-generate-key "Anna <anna@example.com>" ed25519 sign 1y
+gpg --armor --detach-sign informe.pdf         # signatura separada
+gpg --verify informe.pdf.asc informe.pdf      # «Good signature» o «BAD signature»
+openssl x509 -in anna.crt -noout -email -dates  # S/MIME: el certificat ha de portar l'adreça
+```
+
+Un missatge xifrat **no amaga** el remitent, el destinatari, la data ni, normalment, l'assumpte. Si es perd la clau privada, els missatges xifrats no es
+poden recuperar: l'organització ha de decidir abans com es custodien les claus.
+
+### Taula de diagnòstic
+
+| Símptoma | Prova | Causa probable |
+| --- | --- | --- |
+| Surt però no arriba | Registre: `status=` i codi del receptor | `deferred` (temporal) o `bounced` (permanent) |
+| Va a la brossa | `Authentication-Results` del missatge rebut | SPF, DKIM o PTR incorrectes, o mala reputació de l'IP |
+| No es rep res de fora | `dig MX`, port 25 obert des de fora | MX, tallafoc o proveïdor que bloqueja el 25 |
+| El client no pot enviar | `openssl s_client -starttls smtp -connect mail.example.com:587` | Port, certificat o autenticació |
+| L'usuari no veu els correus en un altre equip | Configuració del compte | POP3 en lloc d'IMAP |
+
+## Exercicis resolts
+
+??? example "1. Els registres DNS d'un domini nou"
+    `example.com` envia només des de `192.0.2.25` i rep a `mail.example.com`. Quins registres calen?
+
+    ```text
+    example.com.                      IN MX   10 mail.example.com.
+    mail.example.com.                 IN A    192.0.2.25
+    example.com.                      IN TXT  "v=spf1 mx -all"
+    s2026._domainkey.example.com.     IN TXT  "v=DKIM1; k=rsa; p=MIIBIjANBg…"
+    _dmarc.example.com.               IN TXT  "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+    25.2.0.192.in-addr.arpa.          IN PTR  mail.example.com.
+    ```
+
+    El PTR el posa qui gestiona l'adreça (el proveïdor), i ha de coincidir amb el nom de l'`EHLO`.
+
+??? example "2. Un domini que no envia correu"
+    Com s'evita que suplantin `exemple-aparcat.example`?
+
+    `v=spf1 -all`, `v=DMARC1; p=reject` i un MX nul (`MX 0 .`, RFC 7505), que diu que tampoc no en rep.
+
+??? example "3. Dimensionar les bústies"
+    80 usuaris, 60 missatges rebuts i 20 d'enviats al dia, 120 KB de mitjana, 220 dies feiners, 3 anys de conservació.
+
+    80 × 80 × 120 KB × 220 = 168,96 GB l'any; en 3 anys, uns **507 GB**. Amb un 25 % de marge, 634 GB, més les còpies. Una quota de 8 GB per usuari ho
+    cobreix (80 × 8 = 640 GB).
 
 ## Glossari
 
@@ -315,5 +467,5 @@ signar i xifrar, i la política d'ús acceptable.
 ## Per saber-ne més
 
 - RFC 5321 (SMTP), RFC 5322 (format), RFC 9051 (IMAP4rev2), RFC 8314 (TLS per a l'accés al correu).
-- RFC 7208 (SPF), RFC 6376 (DKIM), RFC 7489 (DMARC), RFC 8461 (MTA-STS), RFC 8551 (S/MIME 4.0), RFC 9580 (OpenPGP).
+- RFC 7208 (SPF), RFC 6376 (DKIM), RFC 9989 (DMARC; 9990 i 9991, els informes), RFC 8461 (MTA-STS), RFC 8551 (S/MIME 4.0), RFC 9580 (OpenPGP).
 - [Documentació de Postfix](https://www.postfix.org/documentation.html) i [documentació de Dovecot](https://doc.dovecot.org/).

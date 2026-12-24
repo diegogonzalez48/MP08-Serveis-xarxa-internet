@@ -204,7 +204,7 @@ de descarregar-lo sencer.
 | Tipus | Exemples | Observacions |
 | --- | --- | --- |
 | Escriptori | VLC, mpv | Reprodueixen gairebé qualsevol format, fitxer o flux de xarxa |
-| Navegador | Element `<video>` d'HTML5 | Natiu per a MP4/H.264, WebM/VP9, AV1; HLS natiu a Safari |
+| Navegador | Element `<video>` d'HTML5 | Natiu per a MP4/H.264, WebM/VP9, AV1; l'HLS natiu hi és a Safari i, en els altres navegadors, depèn de la versió |
 | Biblioteques web | hls.js, dash.js, Shaka Player, Video.js | Afegeixen HLS/DASH i transmissió adaptativa al navegador |
 | Mòbils i TV | Reproductors natius, aplicacions | Acceleració per maquinari dels còdecs |
 
@@ -286,6 +286,135 @@ d'ingesta i URL de reproducció, escala de qualitats, emmagatzematge i retenció
 autenticació i permisos de les sales, requisits per als usuaris (navegadors i dispositius compatibles, amplada de banda
 recomanada), i la política d'enregistrament i protecció de dades (cal informar i, si escau, demanar consentiment abans
 d'enregistrar).
+
+## Aprofundiment
+
+### Què hi ha dins d'un fitxer de vídeo
+
+`ffprobe` sobre un fitxer 1080p (sortida real, resumida):
+
+```text
+codec_name=h264   profile=High   level=40   pix_fmt=yuv420p
+width=1920  height=1080  r_frame_rate=25/1
+```
+
+- **yuv420p**: el color es desa amb un quart de la resolució de la lluminositat. És el format que admeten tots els reproductors; amb `yuv444p` molts navegadors no
+  mostren res.
+- **Level 4.0**: límit de resolució i flux que el descodificador ha d'aguantar.
+
+L'ordre dels fotogrames d'aquest fitxer comença així:
+
+```text
+I B B B P B B P B B P B B P B P P B B P …
+```
+
+El **I** es descodifica sol; els **P** necessiten l'anterior, i els **B**, un d'anterior i un de posterior. La distància entre dos I és el **GOP** (aquí, 50
+fotogrames = 2 s). Saltar a un punt del vídeo o canviar de qualitat només es pot fer en un fotograma clau.
+
+### Generar HLS i entendre el resultat
+
+```bash
+ffmpeg -i original.mp4 -c:v libx264 -crf 22 -g 50 -keyint_min 50 -sc_threshold 0 -c:a aac -b:a 128k \
+       -hls_time 4 -hls_playlist_type vod -hls_segment_filename 'seg%03d.ts' index.m3u8
+```
+
+```text
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:4
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXTINF:4.000000,
+seg000.ts
+#EXTINF:4.000000,
+seg001.ts
+#EXTINF:4.000000,
+seg002.ts
+#EXT-X-ENDLIST
+```
+
+- La durada del segment ha de ser **múltiple del GOP**: 4 s = 2 GOP de 2 s. Si no quadra, els segments surten desiguals.
+- `ENDLIST` indica que s'ha acabat. En un **directe** no hi és: el reproductor torna a demanar la llista cada pocs segons i hi troba segments nous.
+- `-sc_threshold 0` evita fotogrames clau extra en els canvis d'escena. En una escala de qualitats, **totes** han de tallar al mateix lloc.
+
+El servidor web ha d'enviar `application/vnd.apple.mpegurl` per a `.m3u8` i `video/mp2t` per a `.ts`. En directe, la llista no s'ha de guardar a la memòria
+cau i els segments, sí.
+
+### D'on surt el retard
+
+| Etapa | HLS amb segments de 6 s | HLS amb segments de 2 s |
+| --- | --- | --- |
+| Captura i codificació | 1–2 s | 1–2 s |
+| Completar el segment | 6 s | 2 s |
+| CDN | 0,5–1 s | 0,5–1 s |
+| Memòria del reproductor (3 segments) | 18 s | 6 s |
+| **Total aproximat** | **26–27 s** | **10–11 s** |
+
+Escurçar els segments redueix el retard, però multiplica les peticions, i un GOP més curt comprimeix pitjor. Per a una classe amb preguntes, 25 segons són
+massa i cal WebRTC; per a un concert, no importa.
+
+### Escollir com es controla el flux
+
+| Mètode | Què fixa | Quan |
+| --- | --- | --- |
+| **CRF** (qualitat constant) | La qualitat; la mida varia | Arxiu i vídeo a la carta |
+| **CBR** (flux constant) | El flux | Directes per línies justes |
+| **CRF amb màxim** (`-maxrate`, `-bufsize`) | Qualitat, amb sostre | Escales de qualitat per a HLS |
+| **Dues passades** | La mida final | Quan el fitxer ha de cabre en un espai |
+
+A x264, 18 és gairebé indistingible de l'original i 23 és el valor per defecte; sumar-hi 6 redueix el flux aproximadament a la meitat.
+
+### La reunió, en números
+
+Vídeo de 1,5 Mbit/s per participant:
+
+| Participants | Malla: pujada de cadascú | SFU: pujada de cadascú | SFU: baixada de cadascú | SFU: sortida del servidor |
+| --- | --- | --- | --- | --- |
+| 4 | 4,5 Mbit/s | 1,5 Mbit/s | 4,5 Mbit/s | 18 Mbit/s |
+| 10 | 13,5 Mbit/s | 1,5 Mbit/s | 13,5 Mbit/s | 135 Mbit/s |
+| 25 | 36 Mbit/s | 1,5 Mbit/s | 36 Mbit/s | 900 Mbit/s |
+
+La malla la limita la **pujada de cada casa**; l'SFU, la **sortida del servidor**, que creix amb *n × (n − 1)*. Amb simulcast, qui no parla es rep en miniatura
+(uns 0,15 Mbit/s) i els 900 Mbit/s baixen molt.
+
+### Com es troben dos navegadors (ICE)
+
+1. Cada navegador recull **candidats**: la seva adreça local, la pública que li diu **STUN** i la d'un servidor **TURN**.
+2. S'intercanvien els candidats pel canal de senyalització (el servidor web de l'aplicació).
+3. Proven totes les parelles i trien la millor que funciona.
+
+Si no hi ha TURN i un dels dos és darrere d'un tallafoc que bloqueja UDP, la reunió **es connecta però no hi ha imatge ni so**. TURN pel port 443 amb TLS sol
+resoldre-ho.
+
+### Taula de diagnòstic
+
+| Símptoma | Prova | Causa probable |
+| --- | --- | --- |
+| El navegador només reprodueix el so | `ffprobe` | Còdec (HEVC) o `yuv444p`/10 bits no admesos |
+| MP4 que no comença fins que es baixa tot | Posició del `moov` | Falta `-movflags +faststart` |
+| HLS: error CORS a la consola | Capçalera `Access-Control-Allow-Origin` | El vídeo és en un altre domini |
+| Salts en canviar de qualitat | Llistes de cada qualitat | Fotogrames clau no alineats |
+| El directe s'endarrereix cada cop més | CPU del codificador, `speed=` de FFmpeg | `speed` per sota d'1x: el maquinari no dona l'abast |
+| Videoconferència: no demana la càmera | URL | Pàgina sense HTTPS |
+
+## Exercicis resolts
+
+??? example "1. Emmagatzematge d'una càmera de seguretat"
+    Sis càmeres a 4 Mbit/s, 24 hores, conservació de 30 dies. Quin disc cal?
+
+    6 × 4 = 24 Mbit/s = 3 MB/s. En un dia, 259,2 GB; en 30 dies, **7,78 TB**. Amb un 20 % de marge, 9,3 TB útils. Si es grava només amb moviment i això és un 25 % del temps,
+    1,94 TB. A Espanya, amb caràcter general, les imatges de videovigilància no es poden conservar més d'un mes (LOPDGDD, article 22).
+
+??? example "2. Línia per a un directe"
+    300 espectadors: 50 % a 5 Mbit/s, 30 % a 2,8 i 20 % a 1,1. L'institut té 600 Mbit/s de pujada. Hi cap?
+
+    150 × 5 + 90 × 2,8 + 60 × 1,1 = 750 + 252 + 66 = **1 068 Mbit/s**. No hi cap. Opcions: una CDN (des de l'institut només surt un flux de cada qualitat, 8,9 Mbit/s) o
+    limitar a 720p.
+
+??? example "3. Encabir un vídeo en un espai"
+    Un vídeo de 50 minuts ha d'ocupar com a màxim 700 MB, amb àudio a 128 kbit/s. Quin flux de vídeo?
+
+    700 × 8 000 kbit / 3 000 s = 1 867 kbit/s en total; menys 128, **1 739 kbit/s** de vídeo. Es posa 1 700 per deixar marge per al contenidor, en dues passades.
 
 ## Glossari
 

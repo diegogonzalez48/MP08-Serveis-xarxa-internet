@@ -68,7 +68,7 @@ Altres: [notes de la versió Ubuntu 26.04 LTS](https://documentation.ubuntu.com/
 | 959, 4217 | FTP i FTP sobre TLS |
 | 5321, 5322 | SMTP i format dels missatges |
 | 9051, 1939 | IMAP4rev2 i POP3 |
-| 7208, 6376, 7489 | SPF, DKIM i DMARC |
+| 7208, 6376, 9989 | SPF, DKIM i DMARC (la 9989 substitueix la 7489) |
 | 6120, 6121 | XMPP |
 | 3977 | NNTP |
 | 3261, 3550 | SIP i RTP |

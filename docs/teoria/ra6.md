@@ -45,7 +45,7 @@ d'un proveïdor, però ha de mantenir el servidor.
 
 ### XMPP
 
-**XMPP** (*Extensible Messaging and Presence Protocol*, RFC 6120–6122), conegut originalment com a **Jabber**, és el
+**XMPP** (*Extensible Messaging and Presence Protocol*, RFC 6120, 6121 i 7622), conegut originalment com a **Jabber**, és el
 protocol estàndard obert de missatgeria:
 
 - Les adreces (**JID**) tenen forma de correu, amb un **recurs** opcional que identifica el dispositiu:
@@ -98,7 +98,7 @@ Criteri 6.3, part gràfica:
 | **Pidgin** | Multiprotocol (XMPP, IRC i extensions) | Linux, Windows | Clàssic |
 | **Clients web** | XMPP (Converse.js), Matrix (Element web) | Navegador | Integrables en una intranet |
 | **Element** | Matrix | Totes | |
-| **HexChat** | IRC | Linux, Windows | |
+| **HexChat** | IRC | Linux, Windows | Projecte aturat des de 2024; alternatives: Halloy, Konversation |
 
 Per configurar un compte en un client cal: el **JID** (o usuari i servidor), la **contrasenya** i, si el DNS no té
 registres SRV, el servidor i el port. Després, comprovar que el client negocia **TLS** i que el certificat és vàlid.
@@ -153,7 +153,7 @@ proveïdors exigeixen `List-Unsubscribe` amb cancel·lació d'un sol clic (RFC 8
 Quan una llista reenvia un missatge amb el `From:` original i hi afegeix un peu o canvia l'assumpte, la signatura DKIM
 deixa de ser vàlida i l'SPF no coincideix. Si el domini del remitent té una política DMARC estricta, els destinataris
 el rebutjarien. Per això els gestors moderns **reescriuen el `From:`** («Anna via llista») o no modifiquen el missatge.
-L'estàndard **ARC** (RFC 8617) permet que la llista certifiqui els resultats originals.
+El mecanisme **ARC** (RFC 8617, de caràcter experimental) permet que la llista certifiqui els resultats originals.
 
 ### Programari
 
@@ -247,6 +247,136 @@ El criteri 6.8 demana documentar els tres serveis: servidors, dominis i registre
 de federació i retenció; llistes existents amb el seu tipus i responsables; grups de notícies i normes de publicació;
 i, per als usuaris, guies de configuració dels clients i normes d'ús (netiqueta, privadesa, què no s'ha d'enviar).
 
+## Aprofundiment
+
+### XMPP per dins
+
+XMPP és una connexió TCP llarga per on viatgen fragments d'XML, les **estrofes** (*stanzas*). N'hi ha tres:
+
+```xml
+<!-- message: enviar i oblidar -->
+<message from="anna@example.com/portatil" to="pau@example.net" type="chat" id="m1">
+  <body>Hola, Pau</body>
+</message>
+
+<!-- presence: estat, es distribueix a qui hi està subscrit -->
+<presence from="anna@example.com/portatil"><show>away</show><status>A classe</status></presence>
+
+<!-- iq: pregunta i resposta, aparellades per l'id -->
+<iq type="get" id="r1"><query xmlns="jabber:iq:roster"/></iq>
+<iq type="result" id="r1"><query xmlns="jabber:iq:roster">
+  <item jid="pau@example.net" name="Pau" subscription="both"/></query></iq>
+```
+
+El **JID** complet és `usuari@domini/recurs`. El recurs identifica el dispositiu: la mateixa Anna pot estar connectada alhora amb `/portatil` i `/mobil`.
+
+Seqüència de connexió: consulta DNS del registre SRV → TCP al 5222 → `STARTTLS` → autenticació SASL (SCRAM-SHA-256) → lligar el recurs → demanar la llista
+de contactes → enviar la presència.
+
+### Registres SRV
+
+```text
+_xmpp-client._tcp.example.com. 3600 IN SRV 0 5 5222 xmpp.example.com.
+_xmpp-server._tcp.example.com. 3600 IN SRV 0 5 5269 xmpp.example.com.
+```
+
+Els quatre valors són **prioritat, pes, port i destinació**. Permeten que els usuaris siguin `anna@example.com` encara que el servidor es digui
+`xmpp.example.com`. El certificat, però, ha de ser vàlid per a **`example.com`**, el domini del JID: és l'errada més habitual en posar en marxa la federació.
+
+### Federació: dos servidors que parlen
+
+Perquè `anna@example.com` parli amb `pau@example.net`:
+
+1. El servidor d'`example.com` busca `_xmpp-server._tcp.example.net`.
+2. Connecta al 5269, negocia TLS i comprova que el certificat és d'`example.net`.
+3. El servidor d'`example.net` lliura el missatge a tots els recursos connectats de Pau, o el guarda si no n'hi ha cap.
+
+Una empresa pot **tancar la federació** (només usuaris interns) o permetre-la amb una llista de dominis. Tancada, redueix brossa i fuites; oberta, permet
+parlar amb clients i proveïdors sense crear-los comptes.
+
+### Xifratge d'extrem a extrem i obligacions de l'empresa
+
+Amb **OMEMO** (XMPP) o el xifratge de Matrix, el servidor només veu dades xifrades. És bo per a la confidencialitat, però:
+
+- l'arxiu del servidor no es pot consultar ni aportar com a prova;
+- si l'usuari perd els dispositius, perd l'historial;
+- l'antivirus del servidor no pot analitzar els fitxers.
+
+És una decisió de l'organització, i ha de constar a la normativa d'ús.
+
+### Vida d'un missatge a una llista
+
+```text
+anna@example.com ──▶ docents@llistes.example.com
+                       │ 1. És membre? Pot publicar? Mida?   → accepta, retén o rebutja
+                       │ 2. Moderació                        → en espera
+                       │ 3. Afegeix List-Id, List-Unsubscribe; reescriu el From si cal
+                       │ 4. Arxiva
+                       ▼
+             una còpia per subscriptor, amb remitent del sobre
+             docents-bounces+pau=example.net@llistes.example.com
+```
+
+L'adreça estranya del punt final és **VERP**: porta el destinatari codificat, i així, quan un missatge torna, el gestor sap **exactament** quina adreça ha
+fallat.
+
+### Llista, grup, canal o fòrum?
+
+| Necessitat | Solució | Per què |
+| --- | --- | --- |
+| Avisar 2 000 famílies | Llista només d'anuncis | Arriba al correu i ningú no hi respon a tothom |
+| Resoldre una incidència ara | Sala de missatgeria | Immediatesa |
+| Decisions d'un departament | Llista privada amb arxiu | Es pot consultar anys després |
+| Preguntes freqüents tècniques | Fòrum web | Es cerca i es classifica |
+| Cinc persones durant un projecte | Àlies o sala | Una llista és massa administració |
+
+Un **àlies** de correu només reenvia: no té subscripcions, ni moderació, ni arxiu, ni gestió de retorns.
+
+### NNTP des de la consola
+
+```text
+200 news.example.com InterNetNews NNRP server ready (posting ok)
+GROUP local.asix
+211 42 1 42 local.asix          ← 42 articles, del número 1 al 42
+HEAD 42
+221 42 <abc@news.example.com>   ← capçaleres de l'article 42
+QUIT
+205 Bye!
+```
+
+`200` vol dir que es pot publicar; `201`, només llegir.
+
+### Taula de diagnòstic
+
+| Símptoma | Prova | Causa probable |
+| --- | --- | --- |
+| El client no troba el servidor | `dig SRV _xmpp-client._tcp.example.com` | Falta el SRV i el domini no apunta al servidor |
+| Avís de certificat | `openssl s_client -starttls xmpp -xmpphost example.com -connect xmpp.example.com:5222` | Certificat emès per al nom de la màquina i no per al domini |
+| Entre usuaris propis funciona, amb externs no | Port 5269 des de fora, registre `_xmpp-server` | Federació tancada o port filtrat |
+| Els missatges no arriben al mòbil | Extensions del servidor | Falta la sincronització entre dispositius (*carbons*, arxiu MAM) |
+| La llista no reparteix | Cua de moderació, registre del MTA | Missatge retingut o connexió amb el MTA mal feta |
+| Alguns subscriptors no en reben | Informe de retorns | Adreça desactivada per errors repetits, o DMARC |
+
+## Exercicis resolts
+
+??? example "1. Quants missatges surten?"
+    Una llista té 1 800 subscriptors, 300 dels quals en mode resum diari. En un dia s'hi publiquen 12 missatges de 40 KB. Quin volum surt?
+
+    Individuals: 1 500 × 12 = 18 000 missatges. Resums: 300. Total: **18 300 missatges**. Volum: 18 000 × 40 KB = 720 MB, més 300 × 480 KB = 144 MB:
+    **864 MB**. Un proveïdor que limiti a 10 000 missatges diaris no serveix.
+
+??? example "2. Configurar els permisos d'una llista"
+    `direccio-anuncis` ha de permetre que només la direcció hi publiqui, que la gent no vegi qui hi està subscrit i que ningú no s'hi apunti sol.
+
+    Subscripció tancada (només l'administrador), llista de membres visible només per als propietaris, moderació per defecte de tots els membres i excepció per
+    a les adreces de direcció. Les respostes, dirigides al remitent i no a la llista.
+
+??? example "3. Per què la contrasenya no viatja?"
+    Amb SCRAM el client demostra que coneix la contrasenya sense enviar-la. Què guarda el servidor i què hi guanya?
+
+    Guarda un valor derivat amb sal i moltes iteracions. Qui robi la base de dades no obté les contrasenyes directament, i qui espiï la connexió no pot
+    reutilitzar el que ha vist, perquè cada sessió fa servir valors aleatoris nous. TLS continua sent necessari per protegir els missatges.
+
 ## Glossari
 
 | Terme | Definició breu |
@@ -299,6 +429,6 @@ i, per als usuaris, guies de configuració dels clients i normes d'ús (netiquet
 
 ## Per saber-ne més
 
-- RFC 6120–6122 (XMPP), RFC 3977 (NNTP), RFC 2369 i 2919 (capçaleres de llista), RFC 8058 (cancel·lació d'un clic).
+- RFC 6120, 6121 i 7622 (XMPP), RFC 3977 (NNTP), RFC 2369 i 2919 (capçaleres de llista), RFC 8058 (cancel·lació d'un clic).
 - [Llista d'extensions XMPP (XSF)](https://xmpp.org/extensions/) i [llista de clients i servidors XMPP](https://xmpp.org/software/).
 - [Documentació de Mailman 3](https://docs.mailman3.org/) i [especificació de Matrix](https://spec.matrix.org/).

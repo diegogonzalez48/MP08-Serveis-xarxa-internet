@@ -246,8 +246,8 @@ entrar a la xarxa. Opcions:
 | Acció | Linux | Windows |
 | --- | --- | --- |
 | Veure la configuració obtinguda | `ip address`, `ip route`, `resolvectl status` | `ipconfig /all` |
-| Alliberar i renovar | `dhclient -r` i `dhclient` (o `networkctl renew <if>`, `nmcli connection up <con>`) | `ipconfig /release` i `ipconfig /renew` |
-| IPv6 | `dhclient -6` | `ipconfig /release6`, `ipconfig /renew6` |
+| Alliberar i renovar | `networkctl renew <if>` (systemd-networkd), `nmcli connection up <con>` (NetworkManager); `dhclient -r` i `dhclient` en sistemes antics | `ipconfig /release` i `ipconfig /renew` |
+| IPv6 | Les mateixes ordres; `ip -6 address` per veure el resultat | `ipconfig /release6`, `ipconfig /renew6` |
 | Veure el préstec | Fitxers de préstec del client o `nmcli -f DHCP4 device show <if>` | `ipconfig /all` (obtingut i caduca) |
 
 ### Al servidor
@@ -304,6 +304,115 @@ amb detall al mòdul de seguretat (C037) i els atacs, al de hacking ètic (C038)
 El criteri 2.7 demana documentar els procediments. Cal recollir: el pla d'adreçament de cada subxarxa (rang,
 exclusions, reserves); els servidors i el seu mode d'alta disponibilitat; les opcions per àmbit; els agents de
 retransmissió; la política de durada dels préstecs; i el procediment per afegir una reserva i verificar-la.
+
+## Aprofundiment
+
+### Una assignació real, vista des del client i des del servidor
+
+Client amb una reserva a ISC Kea (sortida real, retallada):
+
+```text
+DHCPDISCOVER on eth0 to 255.255.255.255 port 67 (xid=0x3fc8a72b)
+DHCPOFFER of 192.0.2.20 from 192.0.2.1
+DHCPREQUEST for 192.0.2.20 on eth0 to 255.255.255.255 port 67
+DHCPACK of 192.0.2.20 from 192.0.2.1 (xid=0x3fc8a72b)
+bound to 192.0.2.20 -- renewal in 12751 seconds.
+```
+
+```text
+DHCP4_LEASE_ADVERT [hwtype=1 52:54:00:aa:bb:cc]: lease 192.0.2.20 will be advertised
+DHCP4_LEASE_ALLOC  [hwtype=1 52:54:00:aa:bb:cc]: lease 192.0.2.20 has been allocated for 28800 seconds
+```
+
+- El **xid** identifica la conversa: permet seguir un client concret en una captura amb molts equips.
+- El préstec és de 28800 s (8 h) i T1, 14400 s. El client diu 12751: hi aplica una **variació aleatòria** perquè no renovin tots alhora.
+- `ADVERT` és l'oferta i `ALLOC`, la concessió. Si al registre hi ha ofertes i cap concessió, el DHCPREQUEST no arriba.
+
+### La vida d'un préstec
+
+Un portàtil rep un préstec de 8 hores a les 9:00 i el servidor cau a les 10:00:
+
+| Hora | Què passa |
+| --- | --- |
+| 9:00 | DHCPACK. T1 a les 13:00 i T2 a les 16:00 |
+| 10:00 | El servidor cau. L'usuari **no nota res** |
+| 13:00 (T1) | Demana renovar per unicast. Sense resposta, ho reintenta |
+| 16:00 (T2) | Ho demana per difusió a qualsevol servidor |
+| 17:00 | Fi del préstec: perd l'adreça i comença amb DISCOVER. Si no hi ha cap servidor, es posa una 169.254.x.x |
+
+Conclusió pràctica: una avaria del DHCP es pot descobrir **hores després**. Per això el servei s'ha de monitorar, i els equips nous són
+els primers a notar-ho.
+
+### Com tria la subxarxa el servidor
+
+| Cas | Què mira el servidor |
+| --- | --- |
+| Petició directa, sense relay (`giaddr` = 0.0.0.0) | La interfície per on ha entrat |
+| Petició retransmesa | La subxarxa que conté l'adreça `giaddr` |
+| Renovació per unicast | L'adreça actual del client (`ciaddr`) |
+
+Amb relay, l'adreça que demana el client no serveix de res si `giaddr` no cau en cap subxarxa configurada: Kea ho registra com a subxarxa
+no seleccionada i **no contesta**. A l'encaminador, el relay va a la interfície **dels clients**, no a la del servidor.
+
+El servidor també comprova la coherència en arrencar. Amb un rang fora de la subxarxa, Kea no arrenca:
+
+```text
+a pool of type V4, with the following address range: 192.0.2.50-192.0.2.199
+does not match the prefix of a subnet: 198.51.100.0/24 to which it is being added
+```
+
+### Dimensionar el rang i la durada
+
+Regla: **adreces necessàries = equips diferents que es connecten durant un préstec**, no els que hi ha alhora.
+
+Una biblioteca té 60 persones de mitjana, 400 al dia, amb un mòbil i un portàtil cadascuna. Amb préstecs de 24 h calen unes 800 adreces;
+amb préstecs d'1 h i una estada mitjana de dues hores, n'hi ha prou amb unes 200. Escurçar el préstec és més barat que ampliar la xarxa. El
+cost és més trànsit de renovació i més dependència del servidor.
+
+### Delegació de prefix en IPv6
+
+El proveïdor no dona una adreça a l'encaminador de casa, sinó un **bloc**:
+
+1. L'encaminador demana un prefix per DHCPv6 (opció IA_PD) i rep, per exemple, `2001:db8:1200::/56`.
+2. El divideix: un /56 dona 256 xarxes /64.
+3. Anuncia un /64 a cada LAN amb RA, i els equips fan SLAAC.
+
+Si el prefix canvia, canvien **totes** les adreces internes. Per als serveis interns es fan servir adreces ULA o noms al DNS.
+
+### Taula de diagnòstic
+
+| Símptoma | On mirar | Causa probable |
+| --- | --- | --- |
+| 169.254.x.x a tota una VLAN | Captura al servidor: arriba el DISCOVER? | Si no arriba, relay o VLAN; si arriba, subxarxa no configurada |
+| 169.254.x.x només en un equip | Port, cable, filtre de MAC | Capa física o seguretat del port |
+| Passarel·la desconeguda | Adreça del servidor al client (`ipconfig /all`) | **Servidor DHCP fals**: localitzar-lo per la MAC a la taula del commutador |
+| Alguns equips sense adreça a mig matí | Nombre de préstecs actius | Rang esgotat |
+| Conflicte d'adreces | Registre: DHCPDECLINE | Una IP fixa dins del rang dinàmic |
+| La reserva no s'aplica | MAC o `client-id` que envia el client | MAC aleatòria, o el client s'identifica per l'opció 61 |
+| DHCPNAK repetits | Àmbits dels servidors | Dos servidors amb configuracions diferents a la mateixa xarxa |
+
+## Exercicis resolts
+
+??? example "1. Dissenyar un àmbit"
+    Xarxa `10.20.4.0/22` per a 700 equips d'usuari, 15 impressores i 10 equips amb IP fixa.
+
+    Rang total: 10.20.4.1–10.20.7.254 (1022 adreces). Proposta: `.4.1–.4.20` fixes; `.4.21–.4.60` reserves (exclòs del rang dinàmic);
+    `10.20.4.100–10.20.7.200` dinàmic, 869 adreces (156 a la .4, 256 a la .5, 256 a la .6 i 201 a la .7). Queden adreces per créixer, i el rang cobreix
+    els 700 equips amb un 24 % de marge.
+
+??? example "2. Interpretar una captura"
+    A la captura del servidor es veuen DISCOVER i OFFER, però cap REQUEST. Què passa?
+
+    L'oferta no arriba al client o el client n'ha triat una altra. Es mira si l'OFFER surt cap al relay correcte i si hi ha un segon servidor: el
+    REQUEST porta l'opció 54 (identificador del servidor triat) i, com que és difusió, es veuria igualment des de la xarxa del client.
+
+??? example "3. Repartiment 80/20"
+    Rang de 200 adreces repartit 80/20 entre dos servidors. El principal cau 6 hores, amb préstecs de 8 h i 120 equips. N'hi ha prou amb les 40 del
+    segon?
+
+    Els equips amb préstec viu demanen renovar a T2 (7 h) i mantenen l'adreça fins a les 8 h. En 6 hores, com a molt els que ja portaven més
+    de 2 h de préstec el perdran o necessitaran adreça nova. Si són més de 40, el segon s'esgota. Per això avui es prefereix l'alta disponibilitat
+    amb préstecs compartits.
 
 ## Glossari
 
