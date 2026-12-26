@@ -42,10 +42,10 @@ Revisat el 7/12/2026. El web és estàtic: el risc és a la cadena de construcci
 
 | Component | Versió fixada | Fi de suport | Font |
 | --- | --- | --- | --- |
-| Zensical (generador del web) | 0.1.5 (beta, MIT) | Sense data; el suport de `mkdocs.yml` es mantindrà sempre (fora del nucli més endavant) | [Documentació de Zensical](https://zensical.org/docs/setup/basics/) |
+| Zensical (generador del web) | 0.1.8 (beta, MIT) | Sense data; el suport de `mkdocs.yml` es mantindrà sempre (fora del nucli més endavant) | [Documentació de Zensical](https://zensical.org/docs/setup/basics/) |
 | Python (CI) | 3.14 | 31/10/2030 | [endoflife.date/python](https://endoflife.date/python) |
 | Runner de GitHub Actions | `ubuntu-26.04` | 29/05/2031 (Ubuntu); GitHub manté les dues últimes versions | [endoflife.date/ubuntu](https://endoflife.date/ubuntu) |
-| `actions/checkout`, `setup-python`, `upload-pages-artifact`, `deploy-pages` | v7.0.1, v7.1.0, v5.0.0, v5.0.1 (per SHA) | Node 24: 30/04/2028 | [endoflife.date/nodejs](https://endoflife.date/nodejs) |
+| `actions/checkout`, `setup-python`, `upload-pages-artifact`, `deploy-pages` | v7.0.1, v7.1.0, v5.0.1, v5.0.1 (per SHA) | Node 24: 30/04/2028 | [endoflife.date/nodejs](https://endoflife.date/nodejs) |
 | `pip-audit` (només CI) | 2.10.1 | — | [PyPI](https://pypi.org/project/pip-audit/) |
 | `lycheeverse/lychee-action` (només CI) | v2.9.0 (per SHA) | — | [GitHub](https://github.com/lycheeverse/lychee-action) |
 | Material for MkDocs (substituït) | — | 05/05/2027 | [PyPI](https://pypi.org/project/mkdocs-material/) |
