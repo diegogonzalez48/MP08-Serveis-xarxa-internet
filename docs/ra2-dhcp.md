@@ -202,6 +202,9 @@ fitxer adequat a cada equip:
 ]
 ```
 
+!!! tip "Per aprofundir: Arrencada per xarxa segura"
+    La guia [Arrencada per xarxa segura](https://diegogonzalez48.github.io/NetBoot-Segur/) continua des d'aquí: la configuració de Kea per a BIOS, UEFI i HTTP Boot alhora ([L2](https://diegogonzalez48.github.io/NetBoot-Segur/l02-conviure/)), iPXE ([L4](https://diegogonzalez48.github.io/NetBoot-Segur/l04-ipxe/)) i el sistema sencer a la RAM ([L7](https://diegogonzalez48.github.io/NetBoot-Segur/l07-ram/)). Per practicar, el [lab 1](https://diegogonzalez48.github.io/NetBoot-Segur/labs/lab1-primera/). És opcional.
+
 ### Opcions per a telèfons IP
 
 Els telèfons IP Cisco busquen el servidor TFTP on hi ha la seva configuració a l'**opció 150**,
