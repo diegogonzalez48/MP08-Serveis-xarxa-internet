@@ -81,3 +81,6 @@ Cada pàgina segueix la mateixa estructura:
     - Els exemples fan servir el domini de laboratori `asix2.lan` i la xarxa `192.168.150.0/24`.
       La xarxa és la de l'aula (passarel·la `192.168.150.254`). A les pràctiques, **substitueix el domini pel teu domini propi** i per les adreces del teu esquema (vegeu [Laboratori](laboratori.md)).
     - L'ús d'IA generativa es permet per entendre errors, però cal justificar i verificar cada ordre i configuració a la documentació.
+
+!!! note "Llicència i autoria"
+    Material docent de Diego González (curs 2026-27), amb llicència [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca). Les marques són dels seus propietaris. Els textos oficials del currículum (resultats d'aprenentatge, criteris i títols dels continguts) són de la Generalitat de Catalunya.
