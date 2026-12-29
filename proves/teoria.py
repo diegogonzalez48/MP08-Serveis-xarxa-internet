@@ -322,6 +322,10 @@ def _():
     sh("""postconf -e myhostname=mx.example.net 'mydestination=mx.example.net, example.net, localhost' smtpd_tls_cert_file=/t/fullchain.pem smtpd_tls_key_file=/t/s.key \
 smtpd_tls_security_level=may mynetworks=127.0.0.0/8 inet_interfaces=all inet_protocols=ipv4 'smtpd_banner=$myhostname ESMTP' maillog_file=/var/log/mail.log 'smtpd_relay_restrictions='
 postconf -X smtpd_relay_restrictions; id pau >/dev/null 2>&1 || useradd -m pau; newaliases; postfix start""")
+    try:
+        espera(lambda: conte(sh('ss -ltn'), ':25 '))
+    except AssertionError:
+        raise AssertionError(sh('ss -ltnp; postfix status; postconf -M | head -5; ps ax | grep -i postfix; tail -20 /var/log/mail.log; journalctl -n 20 --no-pager -t postfix/master -t postfix/postfix-script', None))
     o = espera(lambda: sh('swaks --server mx.example.net --helo mail.example.com --from anna@example.com --to pau@example.net --tls'))
     igual(5, o, *[l for l in bloc(P, 'TLS started').splitlines() if 'STARTTLS' not in l], '250-STARTTLS', '-> STARTTLS')
     o = sh('swaks --server mx.example.net --local-interface 192.0.2.25 --from anna@example.com --to b@example.org', None)
