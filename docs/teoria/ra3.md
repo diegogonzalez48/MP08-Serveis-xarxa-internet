@@ -164,6 +164,11 @@ amb configuració pròpia (criteri 3.4). Tipus:
 | **Per adreça IP** | Adreça de destinació | Servidors amb diverses IP; poc habitual avui |
 | **Per port** | Port de destinació | Administració, proves o serveis interns |
 
+<figure markdown="span">
+  [![Tres noms arriben a la mateixa adreça i el servidor tria la carpeta segons la capçalera Host](../assets/images/web-llocs-virtuals.svg){ width="800" loading=lazy }](../assets/images/web-llocs-virtuals.svg)
+  <figcaption>El nom que demana el navegador decideix quin web surt.</figcaption>
+</figure>
+
 El mecanisme **SNI** (*Server Name Indication*) fa que el client enviï el nom del lloc en començar la negociació
 TLS. Així el servidor sap quin certificat ha de presentar abans de rebre la capçalera `Host`.
 
@@ -424,6 +429,11 @@ i procediment de recuperació.
    │ {Finished} + petició HTTP xifrada ─────────────────────────▶ │
    │ ◀──────────────────────────────────────── resposta xifrada  │
 ```
+
+<figure markdown="span">
+  [![El navegador i el servidor pacten claus, es comprova el certificat i tot passa a anar xifrat](../assets/images/https-tls.svg){ width="800" loading=lazy }](../assets/images/https-tls.svg)
+  <figcaption>El certificat es comprova abans d'enviar cap contrasenya.</figcaption>
+</figure>
 
 Amb **TLS 1.3** n'hi ha prou amb **una** anada i tornada abans d'enviar la petició (amb TLS 1.2 en calien dues). Entre claus, el que ja va xifrat:
 a TLS 1.3 també el certificat. El que un observador encara veu és l'adreça IP i l'**SNI**, és a dir, el nom del lloc.

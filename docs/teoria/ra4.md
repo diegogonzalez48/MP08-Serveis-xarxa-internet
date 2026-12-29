@@ -158,6 +158,11 @@ Aquest apartat és específic d'FTP, que fa servir **dues connexions** (criteri 
   (`220` benvinguda, `230` sessió iniciada, `530` accés denegat).
 - **Connexió de dades**: es crea per a cada llistat o fitxer. Hi ha dos modes per establir-la.
 
+<figure markdown="span">
+  [![En mode actiu el tallafoc del client bloqueja la connexió de dades; en mode passiu totes dues surten del client](../assets/images/ftp-modes.svg){ width="800" loading=lazy }](../assets/images/ftp-modes.svg)
+  <figcaption>La diferència és qui obre la connexió de dades.</figcaption>
+</figure>
+
 ### Mode actiu
 
 ```text

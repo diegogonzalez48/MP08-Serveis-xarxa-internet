@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">El viatge d&#x27;un correu, d&#x27;Anna a Pere</title>
+<desc id="d">Anna envia el missatge al seu servidor pel port 587. El servidor pregunta al DNS el registre MX d&#x27;altre.cat i lliura el missatge pel port 25. Dovecot el desa a la bústia i Pere el llegeix per IMAP, port 993.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="558" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">El viatge d&#x27;un correu, d&#x27;Anna a Pere</text>
+<rect x="28" y="62" width="300" height="330" rx="12" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="42" y="85" font-size="15" fill="#0b57a4" text-anchor="start" font-weight="700">asix2.lan</text>
+<rect x="472" y="62" width="300" height="330" rx="12" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="486" y="85" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">altre.cat</text>
+<rect x="158" y="111" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="162" y="115" width="32" height="19" fill="#fff"/><path d="M174 138h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<text x="214" y="126" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Anna</text>
+<text x="214" y="145" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">Thunderbird</text>
+<rect x="156" y="284" width="44" height="13" rx="2.5" fill="#0b57a4"/><circle cx="192" cy="290.5" r="2.4" fill="#fff"/><rect x="162" y="289.2" width="16" height="2.6" fill="#fff"/>
+<rect x="156" y="299" width="44" height="13" rx="2.5" fill="#0b57a4"/><circle cx="192" cy="305.5" r="2.4" fill="#fff"/><rect x="162" y="304.2" width="16" height="2.6" fill="#fff"/>
+<rect x="156" y="314" width="44" height="13" rx="2.5" fill="#0b57a4"/><circle cx="192" cy="320.5" r="2.4" fill="#fff"/><rect x="162" y="319.2" width="16" height="2.6" fill="#fff"/>
+<text x="178" y="352" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Postfix</text>
+<text x="178" y="372" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">MTA de sortida</text>
+<polyline points="178,154 178,276" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="70.0" y="202.95" width="216" height="22.099999999999998" rx="6" fill="#ffffff" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="178" y="218.55" font-size="13" fill="#0b57a4" text-anchor="middle" font-weight="600">587 · amb contrasenya i TLS</text>
+<circle cx="48" cy="214" r="13" fill="#0b57a4"/>
+<text x="48" y="219" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<rect x="378" y="128" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="414" cy="134.5" r="2.4" fill="#fff"/><rect x="384" y="133.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="143" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="414" cy="149.5" r="2.4" fill="#fff"/><rect x="384" y="148.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="158" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="414" cy="164.5" r="2.4" fill="#fff"/><rect x="384" y="163.2" width="16" height="2.6" fill="#fff"/>
+<text x="400" y="114" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">DNS</text>
+<polyline points="208,284 372,180" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#f6a3d9a)" marker-start="url(#f6a3d9a)"/>
+<circle cx="400" cy="200" r="13" fill="#6a3d9a"/>
+<text x="400" y="205" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="400" y="232" font-size="13" fill="#6a3d9a" text-anchor="middle" font-weight="600">MX d&#x27;altre.cat?</text>
+<polyline points="206,318 524,318" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="358.5" y="306.95" width="83" height="22.099999999999998" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="400" y="322.55" font-size="13" fill="#a34700" text-anchor="middle" font-weight="600">25 · SMTP</text>
+<circle cx="400" cy="284" r="13" fill="#a34700"/>
+<text x="400" y="289" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<rect x="532" y="284" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="568" cy="290.5" r="2.4" fill="#fff"/><rect x="538" y="289.2" width="16" height="2.6" fill="#fff"/>
+<rect x="532" y="299" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="568" cy="305.5" r="2.4" fill="#fff"/><rect x="538" y="304.2" width="16" height="2.6" fill="#fff"/>
+<rect x="532" y="314" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="568" cy="320.5" r="2.4" fill="#fff"/><rect x="538" y="319.2" width="16" height="2.6" fill="#fff"/>
+<text x="554" y="352" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Postfix</text>
+<text x="554" y="372" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">MTA d&#x27;entrada</text>
+<rect x="678" y="284" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="714" cy="290.5" r="2.4" fill="#fff"/><rect x="684" y="289.2" width="16" height="2.6" fill="#fff"/>
+<rect x="678" y="299" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="714" cy="305.5" r="2.4" fill="#fff"/><rect x="684" y="304.2" width="16" height="2.6" fill="#fff"/>
+<rect x="678" y="314" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="714" cy="320.5" r="2.4" fill="#fff"/><rect x="684" y="319.2" width="16" height="2.6" fill="#fff"/>
+<text x="700" y="352" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Dovecot</text>
+<text x="700" y="372" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">bústia Maildir</text>
+<polyline points="580,306 674,306" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<text x="627" y="294" font-size="13" fill="#a34700" text-anchor="middle" font-weight="600">LMTP</text>
+<circle cx="627" cy="268" r="13" fill="#a34700"/>
+<text x="627" y="273" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<rect x="680" y="111" width="40" height="27" rx="3" fill="#a34700"/><rect x="684" y="115" width="32" height="19" fill="#fff"/><path d="M696 138h8v5h7v4h-22v-4h7z" fill="#a34700"/>
+<text x="664" y="126" font-size="15" fill="#17313a" text-anchor="end" font-weight="700">Pere</text>
+<text x="664" y="145" font-size="13" fill="#48606a" text-anchor="end" font-weight="400">Thunderbird</text>
+<polyline points="700,276 700,154" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="589.5" y="202.95" width="149" height="22.099999999999998" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="664" y="218.55" font-size="13" fill="#a34700" text-anchor="middle" font-weight="600">993 · IMAP amb TLS</text>
+<circle cx="568" cy="214" r="13" fill="#a34700"/>
+<text x="568" y="219" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<text x="28" y="424" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">Cada port, la seva feina</text>
+<rect x="28" y="438" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="462" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">587: el client d&#x27;Anna. Sempre amb usuari, contrasenya i TLS.</text>
+<text x="44" y="484" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">25: només entre servidors. Un servidor que hi accepta correu de tothom i per a tothom és un open relay.</text>
+<text x="44" y="506" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">993: llegir. Els missatges es queden al servidor i es veuen iguals al mòbil i a l&#x27;ordinador.</text>
+</svg>

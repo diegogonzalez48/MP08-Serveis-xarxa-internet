@@ -40,13 +40,10 @@ FTP fa servir **dues connexions TCP**:
 
 ### Mode actiu i mode passiu
 
-```text
-MODE ACTIU (PORT)                               MODE PASSIU (PASV / EPSV)
-Client:5001 ──control──► Servidor:21            Client:5001 ──control──► Servidor:21
-  "PORT ip,5002"                                  "PASV"  ◄── "227 (ip,p1,p2)" → port 40001
-Client:5002 ◄──dades─── Servidor:20             Client:5002 ──dades──► Servidor:40001
-El SERVIDOR obre la connexió de dades           El CLIENT obre la connexió de dades
-```
+<figure markdown="span">
+  [![En mode actiu el tallafoc del client bloqueja la connexió de dades; en mode passiu totes dues surten del client](assets/images/ftp-modes.svg){ width="800" loading=lazy }](assets/images/ftp-modes.svg)
+  <figcaption>La diferència és qui obre la connexió de dades.</figcaption>
+</figure>
 
 - **Actiu**: falla si el client és darrere d'un NAT o tallafoc, perquè el servidor no hi pot entrar.
 - **Passiu**: el més usat. El servidor ha de tenir oberts al tallafoc el 21 **i el rang de ports

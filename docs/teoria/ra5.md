@@ -23,12 +23,10 @@ fins a arribar a la bústia del destinatari, que el llegeix quan vol. Cada peça
 | **Magatzem de bústies** | Guarda els missatges | Format mbox o Maildir |
 | **Servidor d'accés** | Permet al client llegir la bústia | Dovecot (IMAP, POP3) |
 
-```text
- Remitent                                                                       Destinatari
-  MUA ──SMTP 587 (autenticat)──▶ MSA/MTA del remitent ──SMTP 25──▶ MTA del destí ──▶ MDA ──▶ Bústia
-                                 (consulta el MX del                                          │
-                                  domini de destí)                           MUA ◀──IMAP 993──┘
-```
+<figure markdown="span">
+  [![Un correu d'Anna passa per Postfix, el DNS, el servidor de destí i Dovecot fins a arribar a Pere](../assets/images/correu-cami.svg){ width="800" loading=lazy }](../assets/images/correu-cami.svg)
+  <figcaption>Cinc passos i tres ports: 587, 25 i 993.</figcaption>
+</figure>
 
 ### SMTP
 
@@ -332,6 +330,11 @@ Received: from [192.168.10.20] by mail.example.com with ESMTPSA; Mon, 14 Dec 202
 - Només són fiables les línies afegides **pels servidors propis**. Les anteriors les pot haver inventat el remitent.
 
 ### DMARC: l'alineament, amb casos
+
+<figure markdown="span">
+  [![SPF i DKIM es comproven i s'alineen amb el From; DMARC decideix](../assets/images/correu-autenticacio.svg){ width="800" loading=lazy }](../assets/images/correu-autenticacio.svg)
+  <figcaption>Passar SPF no és suficient: ha de ser per al mateix domini que es veu.</figcaption>
+</figure>
 
 DMARC passa si **SPF o DKIM** passa **i** el domini validat coincideix amb el del `From:` visible.
 

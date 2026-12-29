@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Un servidor, una IP i tres webs</title>
+<desc id="d">Tres noms diferents resolen a la mateixa adreça 192.168.150.10. El servidor mira la capçalera Host i envia cada petició a la carpeta del seu lloc virtual. Si cap nom coincideix, respon el primer lloc.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="498" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Un servidor, una IP i tres webs</text>
+<text x="122" y="78" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400">El navegador demana</text>
+<text x="400" y="78" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400">Una sola adreça</text>
+<text x="660" y="78" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400">Cada lloc, la seva carpeta</text>
+<rect x="28" y="96" width="218" height="64" rx="9" fill="#ffffff" stroke="#0b57a4" stroke-width="2"/>
+<path d="M28 116h218" stroke="#0b57a4" stroke-width="1.6"/>
+<circle cx="42" cy="106" r="3.4" fill="#0b57a4"/>
+<circle cx="54" cy="106" r="3.4" fill="#0b57a4"/>
+<circle cx="66" cy="106" r="3.4" fill="#0b57a4"/>
+<text x="137" y="142" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">intranet.asix2.lan</text>
+<polyline points="246,128 300,128 340,228" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<polyline points="460,228 500,128 548,128" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="550" y="102" width="222" height="52" rx="9" fill="#e3eefa" stroke="#0b57a4" stroke-width="2"/>
+<text x="661" y="133" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">/var/www/intranet</text>
+<rect x="28" y="196" width="218" height="64" rx="9" fill="#ffffff" stroke="#6a3d9a" stroke-width="2"/>
+<path d="M28 216h218" stroke="#6a3d9a" stroke-width="1.6"/>
+<circle cx="42" cy="206" r="3.4" fill="#6a3d9a"/>
+<circle cx="54" cy="206" r="3.4" fill="#6a3d9a"/>
+<circle cx="66" cy="206" r="3.4" fill="#6a3d9a"/>
+<text x="137" y="242" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">botiga.asix2.lan</text>
+<polyline points="246,228 300,228 340,228" fill="none" stroke="#6a3d9a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="460,228 500,228 548,228" fill="none" stroke="#6a3d9a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="550" y="202" width="222" height="52" rx="9" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="2"/>
+<text x="661" y="233" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">/var/www/botiga</text>
+<rect x="28" y="296" width="218" height="64" rx="9" fill="#ffffff" stroke="#a34700" stroke-width="2"/>
+<path d="M28 316h218" stroke="#a34700" stroke-width="1.6"/>
+<circle cx="42" cy="306" r="3.4" fill="#a34700"/>
+<circle cx="54" cy="306" r="3.4" fill="#a34700"/>
+<circle cx="66" cy="306" r="3.4" fill="#a34700"/>
+<text x="137" y="342" font-size="14" fill="#a34700" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">192.168.150.10</text>
+<polyline points="246,328 300,328 340,228" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<polyline points="460,228 500,328 548,328" fill="none" stroke="#a34700" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="550" y="302" width="222" height="52" rx="9" fill="#fdeedd" stroke="#a34700" stroke-width="2"/>
+<text x="661" y="333" font-size="14" fill="#a34700" text-anchor="middle" font-weight="700">el primer lloc</text>
+<rect x="340" y="158" width="120" height="140" rx="12" fill="#ffffff" stroke="#00695c" stroke-width="2.4"/>
+<rect x="378" y="184" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="190.5" r="2.4" fill="#fff"/><rect x="384" y="189.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="199" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="205.5" r="2.4" fill="#fff"/><rect x="384" y="204.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="214" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="220.5" r="2.4" fill="#fff"/><rect x="384" y="219.2" width="16" height="2.6" fill="#fff"/>
+<text x="400" y="252" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">us1</text>
+<text x="400" y="274" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400">mira «Host»</text>
+<text x="400" y="322" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">192.168.150.10</text>
+<rect x="28" y="386" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="410" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">GET / HTTP/1.1   +   Host: intranet.asix2.lan   →   ServerName d&#x27;Apache, server_name de Nginx.</text>
+<text x="44" y="432" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Amb HTTPS, el nom també va al començament de TLS (SNI): el servidor ha de triar el certificat</text>
+<text x="44" y="454" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">abans de llegir la petició. Sense cap coincidència, surt el primer lloc: deixa-hi una pàgina buida.</text>
+</svg>

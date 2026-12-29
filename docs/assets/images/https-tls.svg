@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Què passa abans que surti el cadenat</title>
+<desc id="d">El client i el servidor es presenten i pacten claus. El servidor envia el certificat i el client comprova la cadena fins a una CA de confiança, el nom i la data. Després, tot va xifrat.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker></defs>
+<rect x="1" y="1" width="798" height="638" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Què passa abans que surti el cadenat</text>
+<rect x="90" y="73" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="94" y="77" width="32" height="19" fill="#fff"/><path d="M106 100h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<rect x="668" y="68" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="704" cy="74.5" r="2.4" fill="#fff"/><rect x="674" y="73.2" width="16" height="2.6" fill="#fff"/>
+<rect x="668" y="83" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="704" cy="89.5" r="2.4" fill="#fff"/><rect x="674" y="88.2" width="16" height="2.6" fill="#fff"/>
+<rect x="668" y="98" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="704" cy="104.5" r="2.4" fill="#fff"/><rect x="674" y="103.2" width="16" height="2.6" fill="#fff"/>
+<text x="110" y="132" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Navegador</text>
+<text x="690" y="136" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Servidor web</text>
+<polyline points="110,146 110,398" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="690,146 690,398" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="122,178 678,178" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="276.5" y="166.1" width="247" height="23.8" rx="6" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="400" y="182.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">Hola! Vull intranet.asix2.lan</text>
+<text x="400" y="207" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">ClientHello: versions, clau efímera i SNI. Encara es pot llegir.</text>
+<circle cx="60" cy="178" r="13" fill="#0b57a4"/>
+<text x="60" y="183" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<polyline points="678,246 122,246" fill="none" stroke="#00695c" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<rect x="284.5" y="234.1" width="231" height="23.8" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.2"/>
+<text x="400" y="250.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600">Aquí tens el meu certificat</text>
+<text x="400" y="275" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">ServerHello amb la seva clau. El certificat ja va xifrat.</text>
+<circle cx="60" cy="246" r="13" fill="#00695c"/>
+<text x="60" y="251" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<circle cx="60" cy="314" r="13" fill="#6a3d9a"/>
+<text x="60" y="319" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<rect x="92" y="294" width="300" height="40" rx="8" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="242" y="319" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">El navegador comprova el certificat</text>
+<circle cx="60" cy="372" r="13" fill="#00695c"/>
+<text x="60" y="377" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<rect x="122" y="356" width="556" height="32" rx="16" fill="#00695c" stroke="#00695c" stroke-width="1.5"/>
+<text x="400" y="377" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="600">GET /  ·  contrasenyes  ·  galetes: tot xifrat</text>
+<rect x="28" y="414" width="744" height="146" rx="12" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.6"/>
+<text x="42" y="437" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">Pas 3: tres preguntes</text>
+<rect x="44" y="448" width="228" height="96" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="158" y="474" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">Qui el signa?</text>
+<text x="158" y="500" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">Una cadena que arriba</text>
+<text x="158" y="521" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">a una CA de confiança</text>
+<rect x="286" y="448" width="228" height="96" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="400" y="474" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">És per a aquest nom?</text>
+<text x="400" y="500" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">El nom ha de ser a</text>
+<text x="400" y="521" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">subjectAltName</text>
+<rect x="528" y="448" width="228" height="96" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="642" y="474" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">És vigent?</text>
+<text x="642" y="500" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">Entre les dues dates</text>
+<text x="642" y="521" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">i sense revocar</text>
+<rect x="28" y="574" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="598" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Un sol «no» i surt l&#x27;avís. Acceptar-lo per costum és treure el pany: a l&#x27;aula, instal·la la CA.</text>
+</svg>

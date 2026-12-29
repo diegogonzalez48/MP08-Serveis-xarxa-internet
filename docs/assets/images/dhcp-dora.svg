@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Com rep una adreça un equip nou</title>
+<desc id="d">Quatre missatges: DISCOVER i REQUEST del client per difusió; OFFER i ACK del servidor. La concessió dura una hora: al 50 % es renova amb el mateix servidor, al 87,5 % amb qualsevol, i al 100 % es perd l&#x27;adreça.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker></defs>
+<rect x="1" y="1" width="798" height="698" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Com rep una adreça un equip nou</text>
+<rect x="100" y="75" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="104" y="79" width="32" height="19" fill="#fff"/><path d="M116 102h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<rect x="658" y="70" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="694" cy="76.5" r="2.4" fill="#fff"/><rect x="664" y="75.2" width="16" height="2.6" fill="#fff"/>
+<rect x="658" y="85" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="694" cy="91.5" r="2.4" fill="#fff"/><rect x="664" y="90.2" width="16" height="2.6" fill="#fff"/>
+<rect x="658" y="100" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="694" cy="106.5" r="2.4" fill="#fff"/><rect x="664" y="105.2" width="16" height="2.6" fill="#fff"/>
+<text x="120" y="134" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Client</text>
+<text x="120" y="154" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">0.0.0.0</text>
+<text x="680" y="138" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Servidor (Kea)</text>
+<text x="680" y="158" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">192.168.150.10</text>
+<polyline points="120,168 120,478" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="680,168 680,478" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<circle cx="60" cy="206" r="13" fill="#0b57a4"/>
+<text x="60" y="211" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<polyline points="132,206 668,206" fill="none" stroke="#0b57a4" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="9 5" marker-end="url(#f0b57a4)"/>
+<rect x="360.0" y="194.1" width="80" height="23.8" rx="6" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="400" y="210.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">DISCOVER</text>
+<text x="400" y="184" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">«Hi ha cap servidor?»</text>
+<text x="400" y="235" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">difusió: ho sent tothom</text>
+<circle cx="60" cy="286" r="13" fill="#a34700"/>
+<text x="60" y="291" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<polyline points="668,286 132,286" fill="none" stroke="#a34700" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="372.0" y="274.1" width="56" height="23.8" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.2"/>
+<text x="400" y="290.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">OFFER</text>
+<text x="400" y="264" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">«T&#x27;ofereixo la 192.168.150.105»</text>
+<text x="400" y="315" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400"></text>
+<circle cx="60" cy="366" r="13" fill="#0b57a4"/>
+<text x="60" y="371" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<polyline points="132,366 668,366" fill="none" stroke="#0b57a4" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="9 5" marker-end="url(#f0b57a4)"/>
+<rect x="364.0" y="354.1" width="72" height="23.8" rx="6" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="400" y="370.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">REQUEST</text>
+<text x="400" y="344" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">«Accepto l&#x27;oferta d&#x27;aquest servidor»</text>
+<text x="400" y="395" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">difusió: així els altres servidors la retiren</text>
+<circle cx="60" cy="446" r="13" fill="#a34700"/>
+<text x="60" y="451" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<polyline points="668,446 132,446" fill="none" stroke="#a34700" stroke-width="2.5" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="380.0" y="434.1" width="40" height="23.8" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.2"/>
+<text x="400" y="450.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">ACK</text>
+<text x="400" y="424" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">«Confirmat, durant 1 hora»</text>
+<text x="400" y="475" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400"></text>
+<text x="28" y="516" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">I després? L&#x27;adreça és de lloguer</text>
+<rect x="28.0" y="534" width="372.0" height="34" rx="0" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<text x="214.0" y="556" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600">la fa servir</text>
+<rect x="400.0" y="534" width="279.0" height="34" rx="0" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.5"/>
+<text x="539.5" y="556" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">demana renovar</text>
+<rect x="679.0" y="534" width="93.0" height="34" rx="0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="725.5" y="556" font-size="14" fill="#b3261e" text-anchor="middle" font-weight="600">corre!</text>
+<text x="28.0" y="590" font-size="13" fill="#17313a" text-anchor="start" font-weight="600">0 min</text>
+<text x="400.0" y="590" font-size="13" fill="#17313a" text-anchor="middle" font-weight="600">T1 · 30 min</text>
+<text x="679.0" y="590" font-size="13" fill="#17313a" text-anchor="middle" font-weight="600">T2 · 52,5 min</text>
+<text x="772" y="590" font-size="13" fill="#17313a" text-anchor="end" font-weight="600">60 min</text>
+<rect x="28" y="612" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="636" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">T1 (50 %): demana renovar al mateix servidor. T2 (87,5 %): ho demana a qualsevol, per difusió.</text>
+<text x="44" y="658" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Si arriba al 100 % sense resposta, perd l&#x27;adreça i torna a començar amb un DISCOVER.</text>
+</svg>

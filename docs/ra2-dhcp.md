@@ -34,13 +34,10 @@ DHCP fa servir **UDP**: el servidor escolta al port **67** i el client al **68**
 
 ### Procés DORA
 
-```text
-Client (0.0.0.0)                                   Servidor (192.168.150.10)
-   │── DHCPDISCOVER (difusió 255.255.255.255) ──────────►│  "Hi ha cap servidor?"
-   │◄──────────────────────────── DHCPOFFER ─────────────│  "T'ofereixo 192.168.150.105"
-   │── DHCPREQUEST (difusió) ───────────────────────────►│  "Accepto l'oferta d'aquest servidor"
-   │◄──────────────────────────── DHCPACK ───────────────│  "Confirmat, durant 1 hora"
-```
+<figure markdown="span">
+  [![Els quatre missatges de DHCP i la durada de la concessió: renovació al 50 % i al 87,5 %](assets/images/dhcp-dora.svg){ width="800" loading=lazy }](assets/images/dhcp-dora.svg)
+  <figcaption>Quatre missatges per tenir adreça, i un lloguer que s'ha de renovar.</figcaption>
+</figure>
 
 El REQUEST va per difusió perquè la resta de servidors sàpiguen que la seva oferta s'ha rebutjat.
 Altres missatges:

@@ -20,17 +20,10 @@
 
 ## 1. Arquitectura i protocols
 
-```text
- Anna (Thunderbird)                                                   Pere (Thunderbird)
-      │ MUA                                                                ▲ MUA
-      │ SMTP 587 (submission, autenticat, TLS)                             │ IMAP 993 / POP3 995
-      ▼                                                                    │
- ┌──────────┐   SMTP 25 (consulta MX al DNS)   ┌──────────┐  LMTP   ┌──────────┐
- │ MTA      │ ───────────────────────────────► │ MTA      │ ──────► │ MDA /    │
- │ Postfix  │                                  │ Postfix  │         │ Dovecot  │  bústies
- │ asix2.lan│                                  │ altre.cat│         │ (Maildir)│
- └──────────┘                                  └──────────┘         └──────────┘
-```
+<figure markdown="span">
+  [![Un correu d'Anna passa per Postfix, el DNS, el servidor de destí i Dovecot fins a arribar a Pere](assets/images/correu-cami.svg){ width="800" loading=lazy }](assets/images/correu-cami.svg)
+  <figcaption>Cinc passos i tres ports: 587, 25 i 993.</figcaption>
+</figure>
 
 | Component | Funció | Exemples |
 | --- | --- | --- |
@@ -311,6 +304,11 @@ apps mòbils. Amb POP3, configura si els missatges s'han de mantenir al servidor
 | Antispam | **Rspamd** o SpamAssassin: puntuació per regles, bayesià, reputació |
 | Antivirus | ClamAV integrat amb el filtre |
 | Límits | Mida de missatge, destinataris per missatge, missatges per minut |
+
+<figure markdown="span">
+  [![SPF i DKIM es comproven i s'alineen amb el From; DMARC decideix](assets/images/correu-autenticacio.svg){ width="800" loading=lazy }](assets/images/correu-autenticacio.svg)
+  <figcaption>Passar SPF no és suficient: ha de ser per al mateix domini que es veu.</figcaption>
+</figure>
 
 ```ini title="/etc/postfix/main.cf (restriccions de recepció)"
 smtpd_helo_required = yes

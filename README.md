@@ -79,3 +79,7 @@ Contingut: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/d
 La configuració dels apunts de DNS, DHCP (v4 i v6), web, transferència de fitxers i correu es prova sola, cada mes i a cada canvi, en un Ubuntu 26.04 d'un sol ús (`.github/workflows/serveis.yml`). Les proves agafen els blocs directament de les pàgines: si algú canvia un exemple i deixa de funcionar, el workflow «Proves dels serveis» falla.
 
 No es proven: les pestanyes d'AlmaLinux i Windows, Amazon EC2, Zentyal, FreePBX, ni els RA6, RA7 i RA8.
+
+## Dibuixos
+
+Els dibuixos són a `docs/assets/images/` i es generen amb `python3 eines/dibuixos/genera.py` (només biblioteca estàndard). No es retoquen a mà. El web no carrega cap script ni cap CDN.

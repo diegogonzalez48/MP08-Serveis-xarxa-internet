@@ -122,6 +122,11 @@ peticions. No s'adapta a l'ample de banda: tothom rep la mateixa qualitat.
 360p, 720p, 1080p) i es trosseja en fragments. Una llista mestra `.m3u8` indica les variants i el
 reproductor canvia de qualitat segons l'ample de banda.
 
+<figure markdown="span">
+  [![OBS envia un flux a MediaMTX, que el reparteix per WebRTC o per HLS en diverses qualitats](assets/images/video-directe.svg){ width="800" loading=lazy }](assets/images/video-directe.svg)
+  <figcaption>Menys retard o més públic: cada protocol tria una cosa.</figcaption>
+</figure>
+
 ```bash
 # Genera un HLS de VOD (una sola qualitat) servible per qualsevol servidor web
 ffmpeg -i classe.mp4 -c:v libx264 -preset veryfast -crf 23 -g 48 -c:a aac \
