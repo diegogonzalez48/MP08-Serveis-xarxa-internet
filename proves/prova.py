@@ -47,7 +47,7 @@ def escriu(cami, text, mode=0o644):
 
 
 def instala(paquets):
-    sh(f'apt-get install -y -q --no-install-recommends {paquets}', t=600)
+    sh(f'apt-get install -y -q {paquets}', t=600)
 
 
 def espera(f, s=20):
@@ -129,11 +129,13 @@ def dhcp():
     instala('kea-dhcp4-server udhcpc tftpd-hpa tftp-hpa')
     print('      versió', sh('kea-dhcp4 -v').strip())
 
+    print('      ', sh('ls -l /etc/kea; aa-status 2>/dev/null | grep -i kea', None).strip().replace('\n', '\n      '))
+
     def munta(extra=None):
         c = json.loads(bloc(P, 'title="/etc/kea/kea-dhcp4.conf"'))
         (extra or (lambda d: None))(c['Dhcp4'])
-        escriu('/etc/kea/kea-dhcp4.conf', json.dumps(c, indent=2))
-        sh('chgrp _kea /etc/kea/kea-dhcp4.conf; chmod 640 /etc/kea/kea-dhcp4.conf; kea-dhcp4 -t /etc/kea/kea-dhcp4.conf')
+        pathlib.Path('/etc/kea/kea-dhcp4.conf').write_text(json.dumps(c, indent=2))        # com un editor: no toca els permisos
+        sh(bloc(P, 'comprova la sintaxi').splitlines()[0])
         sh('systemctl restart kea-dhcp4-server; sleep 2; systemctl is-active kea-dhcp4-server')
 
     guio = '/tmp/udhcpc.sh'
@@ -178,7 +180,7 @@ def web():
 
     @prova('Web: lloc virtual d\'Apache')
     def _():
-        sh('systemctl stop nginx', None)
+        sh('systemctl stop nginx', None); sh('systemctl start apache2')
         escriu(LLOC, bloc(P, 'title="' + LLOC))
         for l in bloc(P, 'a2ensite intranet').strip().splitlines(): sh(l)
         conte(espera(lambda: c('http://intranet.asix2.lan/')), '200', 'Intranet')
@@ -208,14 +210,14 @@ def web():
 
     @prova('Web: CA pròpia, HTTPS, redirecció, HSTS i HTTP/2')
     def _():
-        sh('mkdir -p /root/ca && cd /root/ca && ' + bloc(P, 'CN=CA ASIX2'))
+        sh('mkdir -p /root/ca && cd /root/ca && set -e\n' + bloc(P, 'CN=CA ASIX2').replace(' -aes-256-cbc', ''))
         sh('cd /root/ca && openssl verify -x509_strict -purpose sslserver -verify_hostname intranet.asix2.lan -CAfile ca.crt web.crt')
         sh('install -m 644 /root/ca/web.crt /etc/ssl/certs/intranet.crt; install -m 600 /root/ca/web.key /etc/ssl/private/intranet.key')
         a = bloc(P, '# Redirigeix HTTP')
         dalt, baix = a.split('# Dins del VirtualHost *:443')
         s = bloc(P, 'SSLEngine on').replace('</VirtualHost>', baix + '\n</VirtualHost>')
         escriu(LLOC, dalt + s)
-        for l in re.findall(r'^sudo a2enmod.*', '\n'.join(b for b in [bloc(P, 'a2enmod ssl')]), re.M): sh(l)
+        sh('a2enmod ssl headers http2'); conte(bloc(P, 'a2enmod ssl headers'), 'http2')
         sh('apachectl configtest && systemctl restart apache2')
         conte(c('http://intranet.asix2.lan/'), '301')
         o = espera(lambda: sh(f'curl -sI --http2 --cacert /root/ca/ca.crt --resolve intranet.asix2.lan:443:{IP1} https://intranet.asix2.lan/'))
@@ -245,13 +247,14 @@ def fitxers():
         escriu('/etc/ssh/sshd_config.d/50-sftp.conf', bloc(P, 'title="/etc/ssh/sshd_config.d/50-sftp.conf"'))
         sh('mkdir -p /run/sshd; sshd -t && systemctl restart ssh')
         S = f'sshpass -p {W} sftp -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -b - pere@{IP1}'
-        conte(espera(lambda: sh(S, entrada='pwd\nput /etc/hostname pujades/h\nls pujades\n')), 'working directory: /\n', 'pujades/h')
+        print('      ', sh('sshd -T -C user=pere,host=x,addr=192.168.150.10 | grep -iE "password|kbd|allow|deny|subsys|chroot|penal"; ls /etc/ssh/sshd_config.d; grep pere /etc/passwd', None).replace('\n', '\n      '))
+        conte(sh(S + ' || (journalctl -u ssh -n 15 --no-pager >&2; false)', entrada='pwd\nput /etc/hostname pujades/h\nls pujades\n'), 'working directory: /\n', 'pujades/h')
         conte(sh(f'sshpass -p {W} ssh -o StrictHostKeyChecking=no -o PubkeyAuthentication=no pere@{IP1} id', None), 'sftp')
 
     @prova('FTP: la configuració dels apunts arrenca; anònim i usuari engabiat')
     def _():
         escriu('/etc/vsftpd.conf', bloc(P, 'title="/etc/vsftpd.conf'))
-        o = bloc(P, 'vsftpd.user_list').replace('sudo passwd anna', f'echo anna:{W} | chpasswd')
+        o = bloc(P, 'LLEGEIX.txt').replace('sudo passwd anna', f'echo anna:{W} | chpasswd')
         sh('mkdir -p /srv/ftp/usuaris; userdel -r anna 2>/dev/null; true')
         sh('set -e\n' + o)
         sh('sleep 1; systemctl is-active vsftpd')

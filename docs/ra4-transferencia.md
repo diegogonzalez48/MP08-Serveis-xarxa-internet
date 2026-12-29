@@ -166,7 +166,8 @@ local_enable=YES
 write_enable=YES
 local_umask=022
 chroot_local_user=YES
-allow_writeable_chroot=NO          # l'arrel de la gàbia no ha de ser modificable
+# L'arrel de la gàbia no ha de ser modificable
+allow_writeable_chroot=NO
 user_sub_token=$USER
 local_root=/srv/ftp/usuaris/$USER
 
@@ -186,13 +187,15 @@ no_anon_password=YES
 pasv_enable=YES
 pasv_min_port=40000
 pasv_max_port=40100
-# pasv_address=IP_PÚBLICA          # si el servidor és darrere d'un NAT
+# Si el servidor és darrere d'un NAT:
+# pasv_address=IP_PÚBLICA
 
 # --- Límits ---
 max_clients=50
 max_per_ip=3
-local_max_rate=1048576             # 1 MB/s per usuari local
-anon_max_rate=262144               # 256 kB/s per a anònims
+# 1 MB/s per usuari local i 256 kB/s per a anònims
+local_max_rate=1048576
+anon_max_rate=262144
 idle_session_timeout=300
 
 # --- Registre ---
@@ -200,6 +203,11 @@ xferlog_enable=YES
 xferlog_std_format=YES
 ftpd_banner=Servidor FTP ASIX2 - accés restringit
 ```
+
+!!! warning "vsftpd no perdona"
+    Cap espai al voltant del `=` ni cap comentari al final d'una línia: el servei no arrenca, i
+    `systemctl status vsftpd` tot just diu que ha fallat. Per veure la línia culpable:
+    `sudo /usr/sbin/vsftpd /etc/vsftpd.conf`.
 
 ```bash
 # Usuari només per a FTP, sense shell interactiva
@@ -231,7 +239,8 @@ rsa_private_key_file=/etc/ssl/private/ftp.key
 force_local_logins_ssl=YES
 force_local_data_ssl=YES
 allow_anon_ssl=NO
-ssl_tlsv1_2=YES
+# TLS 1.2 i 1.3. A Ubuntu l'opció es diu així; a AlmaLinux, ssl_tlsv1_2
+ssl_tlsv12=YES
 ```
 
 ## 6. Clients

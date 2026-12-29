@@ -377,7 +377,7 @@ Tipus de certificat:
 
 - **Autosignat**: per a proves; el navegador mostra un avís.
 - **CA interna**: l'organització en crea una i la distribueix als seus equips.
-- **CA pública**: Let's Encrypt (gratuïta, protocol **ACME**, 90 dies o menys) o comercials (DV, OV, EV).
+- **CA pública**: Let's Encrypt (gratuïta, protocol **ACME**, 90 dies; **64 a partir del 10/2/2027** i 45 del 16/2/2028) o comercials (DV, OV, EV).
 
 === "Autosignat (laboratori)"
 
@@ -410,6 +410,10 @@ Tipus de certificat:
     sudo certbot renew --dry-run                         # la renovació és automàtica (timer)
     ```
 
+    Els certificats públics duren cada cop menys (màxim 100 dies des del 15/3/2027 i 47 des del
+    15/3/2029): no programis res «cada 60 dies». Deixa que decideixi certbot, i vigila la data
+    connectant-t'hi, no mirant el fitxer.
+
     Cal un domini públic que apunti al servidor i el port 80 accessible (repte HTTP-01), o
     accés a l'API del DNS (repte DNS-01, necessari per a certificats comodí `*.domini`).
 
@@ -422,18 +426,40 @@ seus servidors interns. El certificat arrel de la CA s'instal·la als equips de 
 
 ```bash
 # CA mínima amb OpenSSL (laboratori)
-openssl req -x509 -new -nodes -newkey rsa:4096 -days 3650 \
-  -keyout ca.key -out ca.crt -subj "/CN=CA ASIX2"
-openssl req -new -nodes -newkey rsa:2048 -keyout web.key -out web.csr \
-  -subj "/CN=intranet.asix2.lan" -addext "subjectAltName=DNS:intranet.asix2.lan"
-openssl x509 -req -in web.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 397 \
-  -copy_extensions copy -out web.crt
+umask 077
+# 1. La CA: clau amb contrasenya i certificat que només serveix per signar
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -aes-256-cbc -out ca.key
+openssl req -x509 -new -key ca.key -days 1825 -subj "/CN=CA ASIX2" \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" -out ca.crt
+# 2. El servidor: clau i petició
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout web.key -out web.csr \
+  -subj "/CN=intranet.asix2.lan"
+# 3. La CA decideix noms i usos, i signa
+cat > web.ext <<'FI'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=serverAuth
+subjectAltName=DNS:intranet.asix2.lan
+subjectKeyIdentifier=hash
+authorityKeyIdentifier=keyid
+FI
+openssl x509 -req -in web.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 90 -extfile web.ext -out web.crt
+openssl verify -x509_strict -purpose sslserver -verify_hostname intranet.asix2.lan -CAfile ca.crt web.crt
 ```
+
+!!! danger "La CA no copia el que li demanen"
+    Molts exemples fan servir `-copy_extensions copy`: la CA signa **els noms i permisos que porta la
+    petició**, siguin els que siguin. Qui la faci hi podria posar un nom que no és seu. Escriu les
+    extensions a la CA, com aquí, i mira la petició abans: `openssl req -in web.csr -noout -text`.
 
 En producció es fan servir eines com **step-ca** (amb ACME, com Let's Encrypt però intern),
 Active Directory Certificate Services o EJBCA.
 
 ### Assegurar la comunicació
+
+```bash
+sudo a2enmod ssl headers http2 && sudo systemctl restart apache2
+```
 
 ```apache
 # Redirigeix HTTP → HTTPS
