@@ -332,7 +332,7 @@ postconf -X smtpd_relay_restrictions; id pau >/dev/null 2>&1 || useradd -m pau; 
     igual(5, o, *[l for l in bloc(P, 'TLS started').splitlines() if 'STARTTLS' not in l], '250-STARTTLS', '-> STARTTLS')
     o = sh('swaks --server mx.example.net --local-interface 192.0.2.25 --from anna@example.com --to b@example.org', None)
     igual(5, o, '<** 454 4.7.1 <b@example.org>: Relay access denied')
-    sh("postconf -e 'smtpd_relay_restrictions=permit_mynetworks,reject_unauth_destination'; pkill -HUP -x master; sleep 1")
+    sh("postconf -e 'smtpd_relay_restrictions=permit_mynetworks,reject_unauth_destination'; pkill -HUP -x master; pkill -x smtpd; sleep 1")
     conte(sh('swaks --server mx.example.net --local-interface 192.0.2.25 --from anna@example.com --to b@example.org', None), '554 5.7.1')
 
 
