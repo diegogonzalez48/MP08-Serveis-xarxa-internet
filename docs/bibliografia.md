@@ -45,7 +45,7 @@ Altres: [notes de la versió Ubuntu 26.04 LTS](https://documentation.ubuntu.com/
 | RA2 | ISC Kea | <https://kea.readthedocs.io/> |
 | RA3 | Apache HTTP Server | <https://httpd.apache.org/docs/current/> |
 | RA3 | Nginx | <https://nginx.org/en/docs/> |
-| RA3 | Zabbix | <https://www.zabbix.com/documentation/7.0/> |
+| RA3 | Zabbix | <https://www.zabbix.com/documentation/8.0/en/manual> |
 | RA4 | vsftpd · OpenSSH | `man vsftpd.conf` · `man sshd_config` |
 | RA4 | SFTPGo | <https://docs.sftpgo.com/> |
 | RA5 | Postfix | <https://www.postfix.org/documentation.html> |

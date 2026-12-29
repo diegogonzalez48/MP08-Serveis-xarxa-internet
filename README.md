@@ -73,3 +73,9 @@ pip-compile --generate-hashes --strip-extras --allow-unsafe -o .github/audit/req
 ```
 
 Contingut: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca). Els textos oficials del currículum són de la Generalitat de Catalunya.
+
+## Proves
+
+La configuració dels apunts de DNS, DHCP (v4 i v6), web, transferència de fitxers i correu es prova sola, cada mes i a cada canvi, en un Ubuntu 26.04 d'un sol ús (`.github/workflows/serveis.yml`). Les proves agafen els blocs directament de les pàgines: si algú canvia un exemple i deixa de funcionar, el workflow «Proves dels serveis» falla.
+
+No es proven: les pestanyes d'AlmaLinux i Windows, Amazon EC2, Zentyal, FreePBX, ni els RA6, RA7 i RA8.

@@ -509,7 +509,7 @@ ab -n 1000 -c 50 http://intranet.asix2.lan/        # Apache Bench (paquet apache
 curl -o /dev/null -s -w "%{http_code} %{time_total}s\n" https://intranet.asix2.lan/
 ```
 
-**Zabbix 7.0 LTS** recull aquestes dades i avisa si el servei cau o va lent. Té plantilles
+**Zabbix 8.0 LTS** recull aquestes dades i avisa si el servei cau o va lent. Té plantilles
 preparades: **Apache by HTTP** (llegeix `server-status?auto`) i **Nginx by HTTP** (llegeix
 `stub_status`). S'afegeix el servidor com a *host*, se li assigna la plantilla i es defineix la URL
 de l'estat a les macros. Altres eines: Prometheus + Grafana, Uptime Kuma.
