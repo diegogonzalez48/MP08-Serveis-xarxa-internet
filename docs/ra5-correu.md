@@ -132,13 +132,18 @@ home_mailbox = Maildir/
 mailbox_transport = lmtp:unix:private/dovecot-lmtp
 
 # Mida i quota
-message_size_limit = 26214400          # 25 MB per missatge
-mailbox_size_limit = 1073741824        # 1 GB per bústia (mbox; amb Maildir, quota a Dovecot)
+# 25 MB per missatge; 1 GB per bústia (només mbox: amb Maildir, la quota és a Dovecot)
+message_size_limit = 26214400
+mailbox_size_limit = 1073741824
 
 # Àlies
 alias_maps = hash:/etc/aliases
 alias_database = hash:/etc/aliases
 ```
+
+!!! warning "Els comentaris, en una línia a part"
+    A `main.cf`, un `#` al final d'una línia **no és un comentari**: forma part del valor. Amb
+    `message_size_limit = 26214400   # 25 MB`, Postfix no arrenca i diu *bad numerical configuration*.
 
 !!! danger "Mai un *open relay*"
     `mynetworks` ha de contenir només el mateix servidor. Si hi poses tota la xarxa, o
@@ -188,6 +193,8 @@ ls ~pere/Maildir/new/
     # 10-mail.conf
     mail_driver = maildir
     mail_path = ~/Maildir
+    # Ubuntu ve amb la safata d'entrada a /var/mail: cal canviar-la també
+    mail_inbox_path = ~/Maildir
 
     # 10-ssl.conf
     ssl = required
@@ -197,6 +204,8 @@ ls ~pere/Maildir/new/
     # 10-auth.conf
     auth_mechanisms = plain login
     auth_allow_cleartext = no
+    # Postfix lliura a pere@asix2.lan, però el compte de Linux es diu pere
+    auth_username_format = %{user | username | lower}
 
     # 10-master.conf: autenticació SMTP per a Postfix i socket LMTP
     service auth {
@@ -254,8 +263,12 @@ smtpd_sasl_auth_enable = yes
 
 smtpd_tls_cert_file = /etc/ssl/certs/correu.crt
 smtpd_tls_key_file  = /etc/ssl/private/correu.key
-smtpd_tls_security_level = may          # STARTTLS opcional al 25 (entre servidors)
+# STARTTLS opcional al 25 (entre servidors), però mai una contrasenya sense xifrar
+smtpd_tls_security_level = may
 smtp_tls_security_level  = may
+smtpd_tls_auth_only = yes
+smtpd_tls_protocols = >=TLSv1.2
+smtpd_tls_mandatory_protocols = >=TLSv1.2
 
 smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, defer_unauth_destination
 ```
@@ -294,7 +307,7 @@ apps mòbils. Amb POP3, configura si els missatges s'han de mantenir al servidor
 | Llistes negres (DNSBL) | `reject_rbl_client zen.spamhaus.org` |
 | **SPF** (TXT) | Publica quins servidors poden enviar correu del domini: `v=spf1 mx -all` |
 | **DKIM** | Signa els missatges amb una clau privada; la pública és al DNS (`selector._domainkey`). `opendkim` o `rspamd` |
-| **DMARC** (TXT `_dmarc`) | Política si fallen SPF/DKIM: `v=DMARC1; p=quarantine; rua=mailto:dmarc@asix2.lan` |
+| **DMARC** (TXT `_dmarc`) | Política si fallen SPF/DKIM: `v=DMARC1; p=quarantine; np=reject; rua=mailto:dmarc@asix2.lan`. `np` (RFC 9989, maig de 2026) val per als subdominis que no existeixen; `pct` ja no hi és |
 | Antispam | **Rspamd** o SpamAssassin: puntuació per regles, bayesià, reputació |
 | Antivirus | ClamAV integrat amb el filtre |
 | Límits | Mida de missatge, destinataris per missatge, missatges per minut |
@@ -393,6 +406,11 @@ compte del grup. És un ús real del servei: la bústia del grup rep les alertes
 | Administració | Tu: actualitzacions, còpies, antispam, certificats | Microsoft; tu gestiones usuaris i polítiques |
 | Registres DNS | `MX` cap al teu servidor, SPF, DKIM i DMARC propis | `MX` cap a `*.mail.protection.outlook.com`, SPF amb `include:spf.protection.outlook.com`, `CNAME` d'autodiscover i DKIM |
 | Control de les dades | Total | Segons el contracte i la regió del tenant |
+
+!!! warning "Microsoft 365: programes i impressores que envien amb usuari i contrasenya"
+    A partir de finals de gener de 2027, Exchange Online desactiva per defecte l'autenticació bàsica a
+    SMTP AUTH. Es podrà reactivar un temps, sense data final anunciada. Cal passar-los a OAuth o a un
+    connector: fes-ne la llista abans.
 
 Google Workspace i Zimbra són altres opcions habituals.
 

@@ -17,22 +17,7 @@ centre a OVH (per exemple `diego.academy`). Una part es fa al laboratori del cen
 | Amazon EC2 | Servidor web i SFTP públics | MP08 |
 | Clients | Windows 11, Ubuntu Desktop, portàtils, telèfons IP | — |
 
-```text
-                     Internet ── DNS del professorat · registrador OVH · Amazon EC2 · casa (DDNS)
-                        │
-                 ┌──────┴──────┐
-                 │   IPFire    │
-                 └──┬───────┬──┘
-     zona verda     │       │     zona taronja (DMZ)
-  ┌─────────────────┴┐     ┌┴─────────────────────────┐
-  │ us1  DNS primari │     │ Zentyal 8.1  correu, XMPP│
-  │      Kea, Apache │     │ FreePBX 17   VoIP        │
-  │ us2  DNS secund. │     └──────────────────────────┘
-  │      Nginx       │
-  │ Windows Server   │
-  │ clients          │
-  └──────────────────┘
-```
+![Esquema: Internet arriba a IPFire, que separa la zona verda (us1, us2, Windows Server i clients) de la zona taronja (Zentyal i FreePBX)](img/laboratori.svg)
 
 Zentyal i FreePBX van en màquines virtuals pròpies perquè depenen d'una versió concreta del
 sistema (Ubuntu 24.04 i Debian 12). La seguretat dels serveis la treballa també el mòdul C037 i

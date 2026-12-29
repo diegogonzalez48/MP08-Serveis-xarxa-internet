@@ -47,7 +47,7 @@ Altres missatges:
 
 - **DHCPNAK**: el servidor rebutja la petició (per exemple, el client ve d'una altra xarxa).
 - **DHCPDECLINE**: el client detecta (amb ARP) que l'adreça ja és en ús.
-- **DHCPRELEASE**: el client allibera l'adreça (`dhclient -r`, `ipconfig /release`).
+- **DHCPRELEASE**: el client allibera l'adreça (`ipconfig /release`).
 - **DHCPINFORM**: el client ja té IP i només demana opcions.
 
 ### Concessió (*lease*) i renovació
@@ -157,9 +157,14 @@ Punts clau:
 - Les opcions es poden definir a nivell global, de subxarxa, de pool o de reserva; mana la més concreta.
 
 ```bash
-sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf     # comprova la sintaxi
-sudo systemctl restart kea-dhcp4-server       # kea-dhcp4 a AlmaLinux
+sudo -u _kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf     # comprova la sintaxi
+sudo systemctl restart kea-dhcp4-server               # kea-dhcp4 a AlmaLinux
 ```
+
+!!! warning "«Unable to open file», i ets root"
+    A Ubuntu, `/etc/kea` és de l'usuari `_kea` i AppArmor no deixa que Kea se salti els permisos ni
+    amb `sudo`. Per això la comprovació es fa **com a `_kea`**. No treguis el perfil d'AppArmor ni
+    posis permisos 777: el fitxer pot contenir contrasenyes.
 
 ### Opcions addicionals: arrencada per xarxa (PXE)
 
@@ -233,12 +238,84 @@ Kea pot registrar al DNS els noms dels clients que reben IP (vegeu [RA1 §7](ra1
 El dimoni `kea-dhcp-ddns` (`/etc/kea/kea-dhcp-ddns.conf`) rep aquestes peticions i envia les
 actualitzacions a BIND signades amb la clau TSIG.
 
+### DHCPv6 amb Kea
+
+A IPv6 hi intervenen **dos** serveis: l'anunci d'encaminador (RA) diu als equips *com* s'han de
+configurar i quina és la porta d'enllaç, i DHCPv6 dona l'adreça i el DNS. Sense RA, el client no
+arriba a demanar res. Al laboratori els posem tots dos a `us1`, que abans necessita una adreça fixa:
+afegeix `"fd00:80::10/64"` a `addresses` del Netplan.
+
+!!! info "Quin prefix?"
+    `fd00:80::/64` és fàcil d'escriure i només val per al laboratori. En una xarxa de veritat, el
+    prefix privat (ULA) té 40 bits **a l'atzar** (RFC 4193), perquè no xoqui amb cap altre el dia que
+    s'uneixin dues xarxes.
+
+```bash
+sudo apt install kea-dhcp6-server radvd
+sudo ufw allow in on enp1s0 proto udp from fe80::/10 to any port 547
+```
+
+```text title="/etc/radvd.conf"
+interface enp1s0
+{
+    AdvSendAdvert on;
+    # M: l'adreça, per DHCPv6. O: la resta d'opcions, també
+    AdvManagedFlag on;
+    AdvOtherConfigFlag on;
+    # us1 no és un encaminador: que ningú el faci servir de porta d'enllaç
+    AdvDefaultLifetime 0;
+    prefix fd00:80::/64
+    {
+        AdvOnLink on;
+        AdvAutonomous off;
+    };
+};
+```
+
+```json title="/etc/kea/kea-dhcp6.conf"
+{
+  "Dhcp6": {
+    "interfaces-config": { "interfaces": [ "enp1s0" ] },
+    "lease-database": { "type": "memfile", "persist": true, "lfc-interval": 3600 },
+    "preferred-lifetime": 3000,
+    "valid-lifetime": 3600,
+    "option-data": [
+      { "name": "dns-servers",   "data": "fd00:80::10" },
+      { "name": "domain-search", "data": "asix2.lan" }
+    ],
+    "subnet6": [
+      {
+        "id": 1,
+        "subnet": "fd00:80::/64",
+        "interface": "enp1s0",
+        "pools": [ { "pool": "fd00:80::1000 - fd00:80::1fff" } ],
+        "reservations": [
+          { "hw-address": "52:54:00:aa:bb:cc", "ip-addresses": [ "fd00:80::50" ] }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```bash
+sudo -u _kea kea-dhcp6 -t /etc/kea/kea-dhcp6.conf
+sudo systemctl restart kea-dhcp6-server radvd
+sudo tcpdump -ni enp1s0 'icmp6 or udp port 546 or udp port 547'   # Solicit, Advertise, Request, Reply
+sudo cat /var/lib/kea/kea-leases6.csv
+```
+
+- La reserva per MAC funciona si Kea pot saber la MAC del client: al mateix segment la treu del DUID
+  o de l'adreça *link-local*, però no sempre. El que identifica un client a DHCPv6 és el **DUID**.
+- Android no fa DHCPv6 amb estat: en una xarxa amb mòbils, calen SLAAC i el DNS dins del RA.
+
 ## 4. Seguretat
 
 | Risc | Mesura |
 | --- | --- |
 | **Servidor DHCP fals** (*rogue*): dona una porta d'enllaç o DNS maliciosos | **DHCP snooping** als commutadors: només els ports de confiança poden enviar OFFER/ACK |
 | **Esgotament** (*starvation*): un atacant demana totes les adreces amb MAC falses | *Port security* (límit de MAC per port), DHCP snooping amb límit de peticions |
+| **RA fals** (IPv6): qualsevol equip pot anunciar-se com a encaminador, també si creus que no fas servir IPv6 | **RA Guard** i **DHCPv6 Guard** als ports d'accés dels commutadors |
 | Equips no autoritzats | Reserves i classes de client; 802.1X per autenticar els equips |
 | Concessions massa llargues | Ajusta el *lease time* al tipus de xarxa (xarxa de convidats: curt) |
 
@@ -250,8 +327,8 @@ actualitzacions a BIND signades amb la clau TSIG.
     ip -4 addr show                              # IP rebuda
     ip route                                     # porta d'enllaç
     resolvectl status                            # DNS i domini rebuts
-    sudo dhclient -r && sudo dhclient -v enp1s0  # allibera i torna a demanar (si hi ha dhclient)
-    sudo nmcli con down enp1s0 && sudo nmcli con up enp1s0
+    sudo networkctl renew enp1s0                 # torna a demanar (Ubuntu Server)
+    nmcli device reapply enp1s0                  # el mateix, amb NetworkManager (escriptori)
     ```
 
 === "Client Windows"
@@ -268,7 +345,6 @@ actualitzacions a BIND signades amb la clau TSIG.
     sudo journalctl -u kea-dhcp4-server -f       # DHCPDISCOVER, DHCPOFFER, ...
     sudo cat /var/lib/kea/kea-leases4.csv        # concessions actives
     sudo tcpdump -ni enp1s0 -vvv port 67 or port 68
-    kea-shell --host 127.0.0.1 --port 8000 --service dhcp4 config-get   # només si l'API de control està activada
     ss -ulpn | grep 67
     ```
 
