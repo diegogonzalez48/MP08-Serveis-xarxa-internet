@@ -337,7 +337,7 @@ sshd -t && systemctl reload ssh
 | Missatge | On surt | Causa |
 | --- | --- | --- |
 | `client_loop: send disconnect: Broken pipe` just després d'entrar | Client | Gàbia amb permisos incorrectes |
-| `fatal: bad ownership or modes for chroot directory` | Registre del servidor | El mateix, ben explicat: algun directori del camí no és de `root` o és escrivible |
+| `bad ownership or modes for chroot directory` | Registre del servidor | El mateix, ben explicat: algun directori del camí no és de `root` o és escrivible |
 | `This service allows sftp connections only.` | Client amb `ssh` | Correcte: `ForceCommand` funciona |
 | `Permission denied` en pujar a `/` | Client | Correcte: ha de pujar a `pujades` |
 
@@ -357,11 +357,14 @@ d'una sola màquina.
 ### Quotes pas a pas (ext4)
 
 ```bash
-# /etc/fstab: opcions usrquota,grpquota al sistema de fitxers i tornar-lo a muntar
-quotacheck -cug /srv && quotaon /srv
+umount /srv && tune2fs -O quota /dev/vg0/srv      # una sola vegada, amb el volum desmuntat
+# /etc/fstab: opcions usrquota,grpquota
+mount /srv && quotaon -p /srv                     # ha de dir «is on»
 setquota -u client1 1000000 1200000 0 0 /srv      # tou 1 GB, dur 1,2 GB, en blocs d'1 KB; fitxers sense límit
 repquota -s /srv
 ```
+
+Ubuntu 26.04 avisa que els fitxers de quota externs (`quotacheck` i `aquota.user`) són obsolets a ext4: la quota s'activa **dins** del sistema de fitxers.
 
 Quan l'usuari passa del límit **tou** comença el període de gràcia (set dies per defecte). Si no baixa abans que s'acabi, el tou actua com a dur. El límit
 **dur** no es pot superar mai.
@@ -464,4 +467,4 @@ El resum detecta **errors**. Contra una **manipulació** no serveix si l'atacant
 
 - RFC 959 (FTP), RFC 2428 (FTP amb IPv6 i NAT), RFC 4217 (FTPS), RFC 4251–4254 (SSH).
 - [Manual de sshd_config (OpenBSD)](https://man.openbsd.org/sshd_config) i [documentació de SFTPGo](https://docs.sftpgo.com/).
-- [Manual de vsftpd.conf](https://manpages.ubuntu.com/manpages/noble/man5/vsftpd.conf.5.html).
+- [Manual de vsftpd.conf](https://manpages.ubuntu.com/manpages/resolute/man5/vsftpd.conf.5.html).

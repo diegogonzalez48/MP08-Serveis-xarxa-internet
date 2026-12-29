@@ -231,7 +231,7 @@ def web():
         s = bloc(P, 'SSLEngine on').replace('</VirtualHost>', baix + '\n</VirtualHost>')
         escriu(LLOC, dalt + s)
         sh('a2enmod ssl headers http2'); conte(bloc(P, 'a2enmod ssl headers'), 'http2')
-        sh('apachectl configtest && systemctl restart apache2')
+        sh('apachectl configtest && { systemctl restart apache2 || { journalctl -u apache2 -n 12 --no-pager -o cat; tail -8 /var/log/apache2/error.log; ss -ltnp; exit 1; } >&2; }')
         conte(c('http://intranet.asix2.lan/'), '301')
         o = espera(lambda: sh(f'curl -sI --http2 --cacert /root/ca/ca.crt --resolve intranet.asix2.lan:443:{IP1} https://intranet.asix2.lan/'))
         conte(o.lower(), 'http/2 200', 'strict-transport-security')

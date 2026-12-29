@@ -26,6 +26,22 @@ Zentyal i FreePBX van en màquines virtuals pròpies perquè depenen d'una versi
 sistema (Ubuntu 24.04 i Debian 12). La seguretat dels serveis la treballa també el mòdul C037 i
 l'auditoria, el C038, a partir de la infraestructura que munta l'MP08.
 
+### Per què no és tot a la mateixa versió
+
+La regla és fer servir **l'última versió LTS**, i només una d'anterior quan el producte no n'admet cap altra.
+
+| Sistema | Ús | Actualitzacions de seguretat |
+| --- | --- | --- |
+| Ubuntu Server 26.04 LTS | Base de tots els serveis | Fins a l'abril de 2031 |
+| AlmaLinux 10 | Ampliació opcional | Fins al 31/5/2035 |
+| Ubuntu 24.04 LTS | Només Zentyal 8.1, que es basa en aquesta versió | Fins al 2029 |
+| Debian 12 | Només FreePBX 17: l'instal·lador oficial rebutja qualsevol altra versió | LTS fins al 30/6/2028 |
+
+!!! warning "LTS vol dir amb pedaços, no segur"
+    Debian 12 és a la fase LTS des del juliol de 2026: el manté un altre equip i no cobreix tots els paquets. Per això FreePBX va aïllat a la
+    zona taronja, amb accés per VPN i sense publicar-ne l'administració web. FreePBX 18 anirà sobre Debian 13: quan en surti la versió
+    estable, cal migrar-hi.
+
 ## Laboratori dels exemples
 
 Perquè els exemples siguin reproduïbles, els apunts fan servir aquest laboratori mínim.

@@ -3,9 +3,9 @@ name: Proves dels serveis
 on:
   push:
     branches: [main]
-    paths: ["docs/ra*.md", "proves/**", ".github/workflows/serveis.yml"]
+    paths: ["docs/ra*.md", "docs/teoria/ra*.md", "proves/**", ".github/workflows/serveis.yml"]
   pull_request:
-    paths: ["docs/ra*.md", "proves/**", ".github/workflows/serveis.yml"]
+    paths: ["docs/ra*.md", "docs/teoria/ra*.md", "proves/**", ".github/workflows/serveis.yml"]
   schedule:
     # El dia 1 de cada mes: si un paquet nou d'Ubuntu trenca els apunts, es veu aquí.
     - cron: "41 5 1 * *"
@@ -30,3 +30,15 @@ jobs:
           persist-credentials: false
       # La màquina és d'un sol ús: la prova hi canvia usuaris, serveis i /etc.
       - run: sudo python3 proves/prova.py --sí ${{ matrix.part }}
+
+  teoria:
+    name: teoria a Ubuntu 26.04
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo python3 proves/teoria.py --sí

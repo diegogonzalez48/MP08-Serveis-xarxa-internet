@@ -304,19 +304,19 @@ Client amb una reserva a ISC Kea (sortida real, retallada):
 ```text
 DHCPDISCOVER on eth0 to 255.255.255.255 port 67 (xid=0x3fc8a72b)
 DHCPOFFER of 192.0.2.20 from 192.0.2.1
-DHCPREQUEST for 192.0.2.20 on eth0 to 255.255.255.255 port 67
+DHCPREQUEST for 192.0.2.20 on eth0 to 255.255.255.255 port 67 (xid=0x3fc8a72b)
 DHCPACK of 192.0.2.20 from 192.0.2.1 (xid=0x3fc8a72b)
 bound to 192.0.2.20 -- renewal in 12751 seconds.
 ```
 
 ```text
-DHCP4_LEASE_ADVERT [hwtype=1 52:54:00:aa:bb:cc]: lease 192.0.2.20 will be advertised
+DHCP4_LEASE_OFFER  [hwtype=1 52:54:00:aa:bb:cc]: lease 192.0.2.20 will be offered
 DHCP4_LEASE_ALLOC  [hwtype=1 52:54:00:aa:bb:cc]: lease 192.0.2.20 has been allocated for 28800 seconds
 ```
 
 - El **xid** identifica la conversa: permet seguir un client concret en una captura amb molts equips.
 - El préstec és de 28800 s (8 h) i T1, 14400 s. El client diu 12751: hi aplica una **variació aleatòria** perquè no renovin tots alhora.
-- `ADVERT` és l'oferta i `ALLOC`, la concessió. Si al registre hi ha ofertes i cap concessió, el DHCPREQUEST no arriba.
+- `OFFER` és l'oferta i `ALLOC`, la concessió (a Kea 2.4 i anteriors, la primera es deia `ADVERT`). Si al registre hi ha ofertes i cap concessió, el DHCPREQUEST no arriba.
 
 ### La vida d'un préstec
 
