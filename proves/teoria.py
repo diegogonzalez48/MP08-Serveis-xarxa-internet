@@ -320,7 +320,7 @@ P = 'teoria/ra5.md'
 @prova('RA5: la sessió SMTP amb STARTTLS i la denegació de relé')
 def _():
     sh("""postconf -e myhostname=mx.example.net 'mydestination=mx.example.net, example.net, localhost' smtpd_tls_cert_file=/t/fullchain.pem smtpd_tls_key_file=/t/s.key \
-smtpd_tls_security_level=may mynetworks=127.0.0.0/8 inet_interfaces=all inet_protocols=ipv4 'smtpd_banner=$myhostname ESMTP' maillog_file=/var/log/mail.log 'smtpd_relay_restrictions='
+smtpd_tls_security_level=may mynetworks=127.0.0.0/8 inet_interfaces=all inet_protocols=ipv4 'smtpd_banner=$myhostname ESMTP' maillog_file=/var/log/mail.log 'smtpd_relay_restrictions=' 'master_service_disable='
 postconf -X smtpd_relay_restrictions; id pau >/dev/null 2>&1 || useradd -m pau; newaliases; postfix start""")
     try:
         espera(lambda: conte(sh('ss -ltn'), ':25 '))
