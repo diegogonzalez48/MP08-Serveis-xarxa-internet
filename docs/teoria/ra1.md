@@ -394,7 +394,7 @@ L'RA demana «garantir la seguretat del servei». Les amenaces principals i les 
 
 - Cada conjunt de registres es signa i la signatura es publica en un `RRSIG`.
 - Les claus públiques de la zona es publiquen en registres `DNSKEY`. Sovint n'hi ha dues: la KSK (signa les claus)
-  i la ZSK (signa les dades).
+  i la ZSK (signa les dades). La política `default` de BIND en fa servir una de sola per a tot, la CSK.
 - La zona pare publica un `DS` (resum de la KSK de la filla). Així es forma una **cadena de confiança** des de
   l'arrel, que el recursiu valida amb l'ancoratge de confiança de l'arrel.
 - `NSEC`/`NSEC3` permeten demostrar que un nom **no** existeix.
@@ -515,13 +515,13 @@ Amb les versions actuals de BIND no cal gestionar les claus a mà: `dnssec-polic
 servidor generi les claus, signi i renovi les signatures. L'únic pas manual és **donar el registre DS al registrador**.
 
 ```text
-example.com.       IN DS     23542 13 2 EEDB4E25…CAAC1298
+example.com.       IN DS     55489 13 2 3A3F9171…80A6B852
 web1.example.com.  3600 IN A 192.0.2.80
-                   3600 RRSIG A 13 3 3600 20270123092648 20261224092648 18615 example.com. yu29g8JE…
+                   3600 RRSIG A 13 3 3600 20270112102037 20261229142216 55489 example.com. wZP+g3on…
 ```
 
-`23542` i `18615` són els identificadors de la KSK i de la ZSK; `13` és l'algorisme (ECDSA P-256 amb SHA-256); les dues dates són la
-**caducitat** i l'inici de la signatura. Una signatura caducada fa que **tots els recursius que validen** responguin `SERVFAIL`,
+`55489` és l'identificador de la clau, i surt als dos llocs perquè la política `default` crea **una sola clau** (CSK) que fa de KSK i de ZSK.
+Si es volen separades, cal una `dnssec-policy` pròpia. `13` és l'algorisme (ECDSA P-256 amb SHA-256); les dues dates són la **caducitat** i l'inici de la signatura. Una signatura caducada fa que **tots els recursius que validen** responguin `SERVFAIL`,
 mentre que els que no validen continuen funcionant: el servei falla només per a una part dels usuaris.
 
 !!! info "El canvi de clau de l'arrel"

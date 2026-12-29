@@ -302,10 +302,11 @@ El mateix servidor, quan algú de fora li demana reenviar a un tercer domini:
 
 ```text
  -> RCPT TO:<b@example.org>
-<** 554 5.7.1 <b@example.org>: Relay access denied
+<** 454 4.7.1 <b@example.org>: Relay access denied
 ```
 
-Aquest **554 és la prova que no és un relé obert**. S'ha de fer des d'una adreça que no sigui a les xarxes de confiança (`mynetworks`); des del mateix
+Aquest **`Relay access denied` és la prova que no és un relé obert**. Postfix respon 454 (temporal) amb la configuració per defecte,
+`defer_unauth_destination`, i 554 (definitiu) amb `reject_unauth_destination`. S'ha de fer des d'una adreça que no sigui a les xarxes de confiança (`mynetworks`); des del mateix
 servidor el relé sol estar permès i la prova enganya.
 
 | Codi | Tipus | Què fa el remitent |

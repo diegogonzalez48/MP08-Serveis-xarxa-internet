@@ -336,7 +336,7 @@ Un **àlies** de correu només reenvia: no té subscripcions, ni moderació, ni 
 ### NNTP des de la consola
 
 ```text
-200 news.example.com InterNetNews NNRP server ready (posting ok)
+200 news.example.com InterNetNews NNRP server INN 2.7.4 ready (posting ok)
 GROUP local.asix
 211 42 1 42 local.asix          ← 42 articles, del número 1 al 42
 HEAD 42

@@ -273,18 +273,18 @@ pla de marcatge de la telefonia.
 
 ### El mateix àudio en cinc formats
 
-Seixanta segons en estèreo a 48 kHz, codificats amb FFmpeg (mides reals):
+Seixanta segons en estèreo a 48 kHz (tons sintètics amb una mica de soroll), codificats amb FFmpeg 8 (mides reals):
 
 | Format | Tipus | Mida | Flux mitjà | Respecte del WAV |
 | --- | --- | --- | --- | --- |
 | WAV (PCM 16 bits) | Sense compressió | 11 520 078 B | 1 536 kbit/s | 100 % |
-| FLAC | Sense pèrdua | 3 382 038 B | 451 kbit/s | 29 % |
-| MP3 | Amb pèrdua | 1 441 197 B | 192 kbit/s | 12,5 % |
-| AAC | Amb pèrdua | 974 076 B | 130 kbit/s | 8,5 % |
-| Opus | Amb pèrdua | 384 832 B | 51 kbit/s | 3,3 % |
+| FLAC | Sense pèrdua | 4 399 673 B | 587 kbit/s | 38 % |
+| MP3 | Amb pèrdua | 1 441 196 B | 192 kbit/s | 12,5 % |
+| AAC | Amb pèrdua | 973 934 B | 130 kbit/s | 8,5 % |
+| Opus | Amb pèrdua | 502 705 B | 67 kbit/s | 4,4 % |
 
 El WAV es calcula sense ordinador: 48 000 × 16 bits × 2 canals × 60 s = 92,16 Mbit = 11 520 000 B; els 78 bytes de més són la capçalera. A Opus se li
-havien demanat 64 kbit/s i n'ha gastat 51: és de **flux variable** i s'adapta a la dificultat del so. La reducció de FLAC també depèn del contingut.
+havien demanat 64 kbit/s i n'ha gastat 67: és de **flux variable** i s'adapta a la dificultat del so. La reducció de FLAC també depèn del contingut.
 
 !!! warning "Mai de pèrdua a pèrdua"
     Convertir un MP3 a AAC suma els defectes de tots dos. S'arxiva l'original en FLAC o WAV i **cada** versió es genera des d'aquest original. Convertir un MP3 a
@@ -300,7 +300,7 @@ ffmpeg -i episodi.wav -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=summary -f 
 
 ```text
 Input Integrated:    -27.6 LUFS
-Input True Peak:     -22.6 dBTP
+Input True Peak:     -22.8 dBTP
 ```
 
 Aquest àudio està 11,6 dB per sota dels −16 LUFS habituals als pòdcasts (la radiodifusió europea fa servir −23). La segona passada aplica la correcció amb els
@@ -316,9 +316,10 @@ valors mesurats.
 ```bash
 ffmpeg -re -i musica.flac -c:a libopus -b:a 96k -content_type audio/ogg \
        -f ogg icecast://source:********@radio.example.com:8000/radio.opus
-curl -sI http://radio.example.com:8000/radio.opus     # Content-Type: audio/ogg
+curl -s -m 3 -D - -o /dev/null http://radio.example.com:8000/radio.opus     # Content-Type: audio/ogg
 ```
 
+- `curl -I` no serveix per comprovar-ho: Icecast 2.5 respon `405` a les peticions `HEAD`. Per això es demana el flux tres segons.
 - `-re` llegeix a velocitat real. Sense aquesta opció, FFmpeg enviaria tota la cançó en segons.
 - La contrasenya de **font** només permet emetre; la d'**administració** és una altra i no s'ha de compartir amb els locutors.
 - El **punt de muntatge de reserva** (*fallback mount*) passa els oients a una altra font si la principal cau, i els retorna quan torna.

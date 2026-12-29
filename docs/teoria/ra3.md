@@ -34,7 +34,7 @@ Una petició HTTP/1.1 i la seva resposta, en text:
 ```text
 GET /index.html HTTP/1.1              HTTP/1.1 200 OK
 Host: www.example.com                 Date: Mon, 14 Dec 2026 10:00:00 GMT
-User-Agent: curl/8.14                 Content-Type: text/html; charset=utf-8
+User-Agent: curl/8.18                 Content-Type: text/html; charset=utf-8
 Accept: */*                           Content-Length: 1256
                                       Cache-Control: max-age=3600
 
@@ -445,14 +445,17 @@ a TLS 1.3 també el certificat. El que un observador encara veu és l'adreça IP
 `curl -v` ho mostra tot (sortida real, retallada):
 
 ```text
-* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / RSASSA-PSS
 * ALPN: server accepted h2
-*  subject: CN=www.example.com
-*  expire date: Mar 24 10:26:52 2027 GMT
-*  issuer: CN=Exemple Intermedia CA
+*   subject: CN=www.example.com
+*   expire date: Mar 29 15:24:12 2027 GMT
+*   issuer: CN=Exemple Intermedia CA
 < HTTP/2 200
 < strict-transport-security: max-age=31536000
 ```
+
+`X25519MLKEM768` és l'intercanvi de claus **híbrid**: combina una corba el·líptica amb ML-KEM, resistent als ordinadors quàntics. Protegeix
+del trànsit que algú gravi avui per desxifrar-lo d'aquí a uns anys. A Ubuntu 26.04 (OpenSSL 3.5) surt sense configurar res.
 
 ### La cadena de certificats, quan falla
 
@@ -461,15 +464,15 @@ Un mateix servidor amb dues configuracions: una envia `fullchain.pem` (certifica
 ```text
 $ openssl s_client -connect www.example.com:443 -servername www.example.com </dev/null
 Certificate chain
- 0 s:CN = www.example.com          i:CN = Exemple Intermedia CA
- 1 s:CN = Exemple Intermedia CA    i:CN = Exemple Root CA
+ 0 s:CN=www.example.com            i:CN=Exemple Intermedia CA
+ 1 s:CN=Exemple Intermedia CA      i:CN=Exemple Root CA
 Verify return code: 0 (ok)
 ```
 
 Sense la intermèdia, el client no pot enllaçar el certificat amb una arrel que conegui:
 
 ```text
-curl: (60) SSL certificate problem: unable to get local issuer certificate
+curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
 ```
 
 **El mateix missatge** surt si falta la intermèdia o si el client no confia en l'arrel. Per distingir-ho es mira la cadena que envia el servidor: si

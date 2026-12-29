@@ -88,12 +88,15 @@ Les **quotes de disc** limiten l'espai de cada usuari o grup:
 
 ```bash
 sudo apt install quota                       # AlmaLinux: sudo dnf install quota
-# a /etc/fstab, opcions usrquota,grpquota a la partició de /srv (en XFS: uquota,gquota)
-sudo mount -o remount /srv
-sudo quotacheck -cugm /srv && sudo quotaon /srv       # en ext4
+# /srv ha de ser un volum propi (aquí, /dev/vg0/srv). A ext4, una sola vegada i desmuntat:
+sudo umount /srv && sudo tune2fs -O quota /dev/vg0/srv
+# a /etc/fstab, opcions usrquota,grpquota (en XFS: uquota,gquota, i sense tune2fs)
+sudo mount /srv && sudo quotaon -p /srv               # ha de dir «is on»
 sudo setquota -u anna 900000 1000000 0 0 /srv         # límit tou ~900 MB, dur ~1 GB (blocs d'1 KB)
 sudo repquota -s /srv                                 # informe d'ús
 ```
+
+Ubuntu 26.04 avisa que els fitxers de quota externs (`quotacheck` i `aquota.user`) són obsolets a ext4: la quota s'activa **dins** del sistema de fitxers.
 
 Quan l'usuari arriba al límit dur, el servidor respon amb un error en pujar (`552` a FTP).
 
