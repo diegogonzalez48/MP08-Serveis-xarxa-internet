@@ -246,7 +246,7 @@ entrar a la xarxa. Opcions:
 | Acció | Linux | Windows |
 | --- | --- | --- |
 | Veure la configuració obtinguda | `ip address`, `ip route`, `resolvectl status` | `ipconfig /all` |
-| Alliberar i renovar | `networkctl renew <if>` (systemd-networkd), `nmcli connection up <con>` (NetworkManager); `dhclient -r` i `dhclient` en sistemes antics | `ipconfig /release` i `ipconfig /renew` |
+| Alliberar i renovar | `networkctl renew <if>` (systemd-networkd), `nmcli connection up <con>` (NetworkManager) | `ipconfig /release` i `ipconfig /renew` |
 | IPv6 | Les mateixes ordres; `ip -6 address` per veure el resultat | `ipconfig /release6`, `ipconfig /renew6` |
 | Veure el préstec | Fitxers de préstec del client o `nmcli -f DHCP4 device show <if>` | `ipconfig /all` (obtingut i caduca) |
 
