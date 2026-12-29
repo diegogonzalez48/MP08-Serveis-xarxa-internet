@@ -129,8 +129,6 @@ def dhcp():
     instala('kea-dhcp4-server udhcpc tftpd-hpa tftp-hpa')
     print('      versió', sh('kea-dhcp4 -v').strip())
 
-    print('      ', sh('ls -ld /etc/kea; id _kea; kea-dhcp4 -t /etc/kea/kea-dhcp4.conf; sudo -u _kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf; journalctl -k | grep -i denied | tail -5', None).strip().replace('\n', '\n      '))
-
     def munta(extra=None):
         c = json.loads(bloc(P, 'title="/etc/kea/kea-dhcp4.conf"'))
         (extra or (lambda d: None))(c['Dhcp4'])
@@ -164,6 +162,19 @@ def dhcp():
         munta(extra)
         conte(espera(lambda: demana('-x 93:0007')), 'boot_file=bootx64.efi')
         conte(espera(lambda: demana('-x 93:0000')), 'boot_file=pxelinux.0')
+
+    @prova('DHCPv6: RA amb M=1 i adreça, DNS i domini donats per Kea')
+    def _():
+        instala('kea-dhcp6-server radvd dhcpcd-base')
+        sh('ip -6 addr replace fd00:80::10/64 dev enp1s0 nodad')
+        escriu('/etc/radvd.conf', bloc(P, 'title="/etc/radvd.conf"'))
+        pathlib.Path('/etc/kea/kea-dhcp6.conf').write_text(bloc(P, 'title="/etc/kea/kea-dhcp6.conf"'))
+        for l in bloc(P, 'kea-dhcp6 -t').splitlines()[:2]: sh(l)
+        sh('sleep 3; systemctl is-active kea-dhcp6-server radvd')
+        d = sh('ip netns exec cli timeout 45 dhcpcd -6 -B -1 -d -t 30 enp1s0 2>&1; ip -n cli -6 addr show dev enp1s0; ip -n cli -6 route', None)
+        assert re.search(r'inet6 fd00:80::(1[0-9a-f]{3}|50)/', d), d + sh('journalctl -u kea-dhcp6-server -u radvd -n 20 --no-pager -o cat', None)
+        assert 'default' not in d.split('inet6', 1)[1], 'us1 s\'anuncia com a porta d\'enllaç:\n' + d
+        conte(sh('cat /var/lib/kea/kea-leases6.csv'), 'fd00:80::')
 
     @prova('TFTP: descarregar un fitxer')
     def _():
@@ -247,7 +258,6 @@ def fitxers():
         escriu('/etc/ssh/sshd_config.d/50-sftp.conf', bloc(P, 'title="/etc/ssh/sshd_config.d/50-sftp.conf"'))
         sh('mkdir -p /run/sshd; sshd -t && systemctl restart ssh')
         S = f'sshpass -p {W} sftp -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -o BatchMode=no -b - pere@{IP1}'
-        print('      ', sh('sshd -T -C user=pere,host=x,addr=192.168.150.10 | grep -iE "password|kbd|allow|deny|subsys|chroot|penal"; ls /etc/ssh/sshd_config.d; grep pere /etc/passwd', None).replace('\n', '\n      '))
         conte(sh(S + ' || (journalctl -u ssh -n 15 --no-pager >&2; false)', entrada='pwd\nput /etc/hostname pujades/h\nls pujades\n'), 'working directory: /\n', 'pujades/h')
         conte(sh(f'sshpass -p {W} ssh -o StrictHostKeyChecking=no -o PubkeyAuthentication=no pere@{IP1} id', None), 'sftp')
 
@@ -293,7 +303,7 @@ def correu():
         m = pathlib.Path('/etc/postfix/master.cf').read_text()
         escriu('/etc/postfix/master.cf', m + '\n' + bloc(P, 'master.cf (descomenta)'))
         escriu('/etc/aliases', bloc(P, 'title="/etc/aliases"'))
-        a = sh('postfix check 2>&1 | grep -v "/etc/.* differ\|^updating "; postconf -n 2>&1 >/dev/null; newaliases 2>&1', None)
+        a = sh('postfix check 2>&1 | grep -vE "^updating |etc/resolv.conf$|^$"; postconf -n 2>&1 >/dev/null; newaliases 2>&1', None)
         assert not a.strip(), a
         conte(sh('postconf -h message_size_limit smtpd_tls_security_level'), '26214400\nmay')
 
@@ -310,7 +320,7 @@ def correu():
         try:
             espera(lambda: conte(sh('cat ~pere/Maildir/new/*'), 'Subject: Hola', 'Subject: Alies'), 25)
         except AssertionError:
-            raise AssertionError(sh('journalctl -u postfix -u "postfix@*" -u dovecot -n 25 --no-pager -o cat; ls -la /var/mail ~pere', None))
+            raise AssertionError(sh('journalctl -u postfix -u "postfix@*" -u dovecot -n 25 --no-pager -o cat; find ~pere/Maildir; doveconf -n', None))
 
     S = 'swaks --to pere@asix2.lan --from anna@asix2.lan --server us2.asix2.lan --port 587'
 
@@ -334,7 +344,7 @@ def correu():
     def _():
         r = bloc(P, 'restriccions de recepció')
         escriu('/etc/postfix/main.cf', pathlib.Path('/etc/postfix/main.cf').read_text() + '\n' + r)
-        a = sh('postfix check 2>&1 | grep -v "^updating "; postconf -n 2>&1 >/dev/null', None)
+        a = sh('postfix check 2>&1 | grep -vE "^updating |etc/resolv.conf$|^$"; postconf -n 2>&1 >/dev/null', None)
         assert not a.strip(), a
         sh('systemctl reload postfix; sleep 1')
         conte(sh(f'{S} --tls --auth-user anna --auth-password {W}'), '250 2.0.0')

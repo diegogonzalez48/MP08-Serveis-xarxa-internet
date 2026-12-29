@@ -193,8 +193,8 @@ ls ~pere/Maildir/new/
     # 10-mail.conf
     mail_driver = maildir
     mail_path = ~/Maildir
-    # Buit: si no, la safata d'entrada continua a /var/mail
-    mail_inbox_path =
+    # Ubuntu ve amb la safata d'entrada a /var/mail: cal canviar-la també
+    mail_inbox_path = ~/Maildir
 
     # 10-ssl.conf
     ssl = required
