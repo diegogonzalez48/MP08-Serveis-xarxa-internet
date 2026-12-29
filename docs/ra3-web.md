@@ -224,6 +224,11 @@ Un mateix servidor pot servir diversos llocs. Hi ha tres maneres de distingir-lo
 | Basat en IP | IP de destinació | Quan cada lloc té la seva IP |
 | Basat en port | Port de destinació | Serveis interns, administració |
 
+<figure markdown="span">
+  [![Tres noms arriben a la mateixa adreça i el servidor tria la carpeta segons la capçalera Host](assets/images/web-llocs-virtuals.svg){ width="800" loading=lazy }](assets/images/web-llocs-virtuals.svg)
+  <figcaption>El nom que demana el navegador decideix quin web surt.</figcaption>
+</figure>
+
 Cal que el nom resolgui a la IP del servidor (registre `A` o `CNAME` al DNS de l'[RA1](ra1-dns.md)).
 
 === "Apache"
@@ -364,14 +369,10 @@ Combinar regles amb Apache: `<RequireAll>` (totes) i `<RequireAny>` (qualsevol).
 **TLS** xifra la comunicació, garanteix la integritat i autentica el servidor amb un
 **certificat X.509** signat per una **autoritat de certificació (CA)**.
 
-```text
-Client                                     Servidor
-  │── ClientHello (versions, xifratges, SNI) ─►│
-  │◄─ ServerHello + certificat + clau efímera ─│   TLS 1.3: 1 anada i tornada
-  │   verifica el certificat (cadena fins a una CA de confiança, nom, caducitat)
-  │── clau efímera, Finished ─────────────────►│
-  │◄════════ dades xifrades (HTTP) ═══════════►│
-```
+<figure markdown="span">
+  [![El navegador i el servidor pacten claus, es comprova el certificat i tot passa a anar xifrat](assets/images/https-tls.svg){ width="800" loading=lazy }](assets/images/https-tls.svg)
+  <figcaption>El certificat es comprova abans d'enviar cap contrasenya.</figcaption>
+</figure>
 
 Tipus de certificat:
 

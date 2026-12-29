@@ -132,24 +132,10 @@ sistema operatiu:
 
 Procés complet per resoldre `www.example.com` amb la memòria cau buida:
 
-```text
- Client                 Recursiu                 Arrel        .com          example.com
-   │ 1. www.example.com? (RD) │                       │             │                 │
-   │─────────────────────────▶│ 2. www.example.com?   │             │                 │
-   │                          │──────────────────────▶│             │                 │
-   │                          │ 3. Referència: NS de .com           │                 │
-   │                          │◀──────────────────────│             │                 │
-   │                          │ 4. www.example.com?                 │                 │
-   │                          │────────────────────────────────────▶│                 │
-   │                          │ 5. Referència: NS d'example.com     │                 │
-   │                          │◀────────────────────────────────────│                 │
-   │                          │ 6. www.example.com?                                   │
-   │                          │──────────────────────────────────────────────────────▶│
-   │                          │ 7. Resposta autoritària: A 192.0.2.80                 │
-   │                          │◀──────────────────────────────────────────────────────│
-   │ 8. A 192.0.2.80          │  (desa a la memòria cau cada resposta i referència)   │
-   │◀─────────────────────────│                       │             │                 │
-```
+<figure markdown="span">
+  [![El resolutor pregunta a l'arrel, a .com i a example.com, i respon al client](../assets/images/dns-resolucio.svg){ width="800" loading=lazy }](../assets/images/dns-resolucio.svg)
+  <figcaption>Els passos 2 a 7 només es fan si la resposta no és a la caché.</figcaption>
+</figure>
 
 Detalls importants:
 

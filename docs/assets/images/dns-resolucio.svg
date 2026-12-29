@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 610" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Qui sap on és www.example.com?</title>
+<desc id="d">El client pregunta al resolutor. El resolutor pregunta a l&#x27;arrel, que l&#x27;envia a .com; pregunta a .com, que l&#x27;envia als servidors d&#x27;example.com, i aquests donen l&#x27;adreça 192.0.2.80. El resolutor respon al client i ho desa a la caché.</desc>
+<defs><marker id="f48606a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#48606a"/></marker><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="608" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Qui sap on és www.example.com?</text>
+<rect x="70" y="283" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="74" y="287" width="32" height="19" fill="#fff"/><path d="M86 310h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<text x="90" y="344" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Client</text>
+<rect x="308" y="278" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="344" cy="284.5" r="2.4" fill="#fff"/><rect x="314" y="283.2" width="16" height="2.6" fill="#fff"/>
+<rect x="308" y="293" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="344" cy="299.5" r="2.4" fill="#fff"/><rect x="314" y="298.2" width="16" height="2.6" fill="#fff"/>
+<rect x="308" y="308" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="344" cy="314.5" r="2.4" fill="#fff"/><rect x="314" y="313.2" width="16" height="2.6" fill="#fff"/>
+<text x="330" y="348" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Resolutor</text>
+<text x="330" y="368" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400">us1, amb caché</text>
+<polyline points="122,286 296,286" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<polyline points="296,314 122,314" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<circle cx="208" cy="262" r="13" fill="#0b57a4"/>
+<text x="208" y="267" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">1</text>
+<text x="208" y="238" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">consulta recursiva</text>
+<circle cx="208" cy="340" r="13" fill="#00695c"/>
+<text x="208" y="345" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">8</text>
+<text x="208" y="372" font-size="14" fill="#00695c" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">192.0.2.80</text>
+<rect x="598" y="98" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="634" cy="104.5" r="2.4" fill="#fff"/><rect x="604" y="103.2" width="16" height="2.6" fill="#fff"/>
+<rect x="598" y="113" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="634" cy="119.5" r="2.4" fill="#fff"/><rect x="604" y="118.2" width="16" height="2.6" fill="#fff"/>
+<rect x="598" y="128" width="44" height="13" rx="2.5" fill="#6a3d9a"/><circle cx="634" cy="134.5" r="2.4" fill="#fff"/><rect x="604" y="133.2" width="16" height="2.6" fill="#fff"/>
+<text x="652" y="116" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">Arrel ( . )</text>
+<text x="652" y="135" font-size="12" fill="#48606a" text-anchor="start" font-weight="400">sap qui porta .com</text>
+<polyline points="366,262.2 586,111" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f48606a)"/>
+<polyline points="586,129 366,280.2" fill="none" stroke="#6a3d9a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<circle cx="440" cy="189.34181818181818" r="13" fill="#48606a"/>
+<text x="440" y="194.34181818181818" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<circle cx="510" cy="203.23272727272726" r="13" fill="#6a3d9a"/>
+<text x="510" y="208.23272727272726" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">3</text>
+<text x="786" y="164" font-size="14" fill="#6a3d9a" text-anchor="end" font-weight="600">«Pregunta a .com»</text>
+<rect x="598" y="278" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="634" cy="284.5" r="2.4" fill="#fff"/><rect x="604" y="283.2" width="16" height="2.6" fill="#fff"/>
+<rect x="598" y="293" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="634" cy="299.5" r="2.4" fill="#fff"/><rect x="604" y="298.2" width="16" height="2.6" fill="#fff"/>
+<rect x="598" y="308" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="634" cy="314.5" r="2.4" fill="#fff"/><rect x="604" y="313.2" width="16" height="2.6" fill="#fff"/>
+<text x="652" y="296" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">.com</text>
+<text x="652" y="315" font-size="12" fill="#48606a" text-anchor="start" font-weight="400">domini de primer nivell</text>
+<polyline points="366,291.0 586,291" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f48606a)"/>
+<polyline points="586,309 366,309.0" fill="none" stroke="#a34700" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<circle cx="440" cy="269.0" r="13" fill="#48606a"/>
+<text x="440" y="274.0" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">4</text>
+<circle cx="510" cy="331.0" r="13" fill="#a34700"/>
+<text x="510" y="336.0" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">5</text>
+<text x="786" y="344" font-size="14" fill="#a34700" text-anchor="end" font-weight="600">«Pregunta a example.com»</text>
+<rect x="598" y="448" width="44" height="13" rx="2.5" fill="#b3261e"/><circle cx="634" cy="454.5" r="2.4" fill="#fff"/><rect x="604" y="453.2" width="16" height="2.6" fill="#fff"/>
+<rect x="598" y="463" width="44" height="13" rx="2.5" fill="#b3261e"/><circle cx="634" cy="469.5" r="2.4" fill="#fff"/><rect x="604" y="468.2" width="16" height="2.6" fill="#fff"/>
+<rect x="598" y="478" width="44" height="13" rx="2.5" fill="#b3261e"/><circle cx="634" cy="484.5" r="2.4" fill="#fff"/><rect x="604" y="483.2" width="16" height="2.6" fill="#fff"/>
+<text x="652" y="466" font-size="15" fill="#b3261e" text-anchor="start" font-weight="700">example.com</text>
+<text x="652" y="485" font-size="12" fill="#48606a" text-anchor="start" font-weight="400">servidor autoritari</text>
+<polyline points="366,318.2 586,461" fill="none" stroke="#48606a" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#f48606a)"/>
+<polyline points="586,479 366,336.2" fill="none" stroke="#b3261e" stroke-width="2.2" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<circle cx="440" cy="344.2327272727273" r="13" fill="#48606a"/>
+<text x="440" y="349.2327272727273" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">6</text>
+<circle cx="510" cy="451.66909090909087" r="13" fill="#b3261e"/>
+<text x="510" y="456.66909090909087" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">7</text>
+<text x="786" y="514" font-size="14" fill="#b3261e" text-anchor="end" font-weight="600">«És la 192.0.2.80»</text>
+<rect x="28" y="536" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="560" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El client fa una sola pregunta i vol la resposta final. El resolutor va seguint pistes (consultes iteratives).</text>
+<text x="44" y="582" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">La pròxima vegada, si el TTL no ha caducat, respon de la caché: només els passos 1 i 8.</text>
+</svg>

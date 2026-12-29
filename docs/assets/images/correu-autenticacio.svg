@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">És de debò d&#x27;asix2.lan? SPF, DKIM i DMARC</title>
+<desc id="d">SPF mira si la IP que envia és autoritzada. DKIM mira si la signatura és vàlida. DMARC demana que almenys un dels dos passi i que el domini coincideixi amb el del From visible. Si no, s&#x27;aplica la política del domini.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker><marker id="fb3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs>
+<rect x="1" y="1" width="798" height="638" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">És de debò d&#x27;asix2.lan? SPF, DKIM i DMARC</text>
+<rect x="200" y="62" width="400" height="60" rx="10" fill="#f1f5f6" stroke="#48606a" stroke-width="1.5"/>
+<text x="400" y="87" font-size="14" fill="#48606a" text-anchor="middle" font-weight="400">Arriba un correu que diu:</text>
+<text x="400" y="109" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">From: anna@asix2.lan</text>
+<polyline points="400,122 400,140 208,140 208,158" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="28" y="160" width="360" height="172" rx="12" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="42" y="183" font-size="15" fill="#0b57a4" text-anchor="start" font-weight="700">SPF · el sobre</text>
+<text x="44" y="214" font-size="15" fill="#17313a" text-anchor="start" font-weight="600">1. La IP que envia és a la llista?</text>
+<text x="62" y="236" font-size="13" fill="#48606a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">TXT: v=spf1 mx -all</text>
+<text x="44" y="274" font-size="15" fill="#17313a" text-anchor="start" font-weight="600">2. Coincideix amb el del From?</text>
+<text x="62" y="296" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">És el domini del sobre.</text>
+<text x="62" y="316" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">D&#x27;això se&#x27;n diu alineament.</text>
+<polyline points="208,332 208,354 400,354 400,374" fill="none" stroke="#0b57a4" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<polyline points="400,122 400,140 592,140 592,158" fill="none" stroke="#6a3d9a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="412" y="160" width="360" height="172" rx="12" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.6"/>
+<text x="426" y="183" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">DKIM · la signatura</text>
+<text x="428" y="214" font-size="15" fill="#17313a" text-anchor="start" font-weight="600">1. La signatura és vàlida?</text>
+<text x="446" y="236" font-size="13" fill="#48606a" text-anchor="start" font-weight="400" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">clau a selector._domainkey</text>
+<text x="428" y="274" font-size="15" fill="#17313a" text-anchor="start" font-weight="600">2. Coincideix amb el del From?</text>
+<text x="446" y="296" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">És el domini que signa (d=).</text>
+<text x="446" y="316" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">D&#x27;això se&#x27;n diu alineament.</text>
+<polyline points="592,332 592,354 400,354 400,374" fill="none" stroke="#6a3d9a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="130" y="376" width="540" height="44" rx="10" fill="#00695c" stroke="#00695c" stroke-width="1.5"/>
+<text x="400" y="404" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">DMARC: n&#x27;hi ha prou que una de les dues digui sí i sí</text>
+<polyline points="240,420 240,456" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round" marker-end="url(#f00695c)"/>
+<polyline points="560,420 560,456" fill="none" stroke="#b3261e" stroke-width="3" stroke-linejoin="round" marker-end="url(#fb3261e)"/>
+<rect x="28" y="458" width="360" height="84" rx="10" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<text x="208" y="486" font-size="16" fill="#00695c" text-anchor="middle" font-weight="700">Sí: autèntic</text>
+<text x="208" y="509" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">Ve del domini que diu. No vol dir</text>
+<text x="208" y="529" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">que el contingut sigui de fiar.</text>
+<rect x="412" y="458" width="360" height="84" rx="10" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="592" y="486" font-size="16" fill="#b3261e" text-anchor="middle" font-weight="700">No: mana la política del domini</text>
+<text x="592" y="512" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">p=none · p=quarantine · p=reject</text>
+<text x="592" y="532" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">res   ·   brossa   ·   rebutjat</text>
+<rect x="28" y="560" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="584" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Exemple: un butlletí enviat des de mailer.example passa SPF, però per al domini mailer.example.</text>
+<text x="44" y="606" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Com que no és el del From, no compta: sense DKIM propi, DMARC falla.</text>
+</svg>

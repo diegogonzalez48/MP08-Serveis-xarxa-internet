@@ -350,6 +350,11 @@ Amb G.729 la veu s'ha comprimit vuit vegades, però el trànsit només es reduei
 
 ### Una trucada SIP, pas a pas
 
+<figure markdown="span">
+  [![SIP fa sonar i despenjar; la veu va a part per RTP](../assets/images/voip-trucada.svg){ width="800" loading=lazy }](../assets/images/voip-trucada.svg)
+  <figcaption>Dos camins diferents: per això pot sonar i no sentir-se res.</figcaption>
+</figure>
+
 ```text
  Anna (101)            Centraleta             Pau (102)
    │ INVITE + SDP ───────▶ │                      │

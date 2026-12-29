@@ -17,7 +17,10 @@ centre a OVH (per exemple `diego.academy`). Una part es fa al laboratori del cen
 | Amazon EC2 | Servidor web i SFTP públics | MP08 |
 | Clients | Windows 11, Ubuntu Desktop, portàtils, telèfons IP | — |
 
-![Esquema: Internet arriba a IPFire, que separa la zona verda (us1, us2, Windows Server i clients) de la zona taronja (Zentyal i FreePBX)](img/laboratori.svg)
+<figure markdown="span">
+  [![IPFire separa la zona verda (us1, us2, Windows Server i clients) de la zona taronja (Zentyal i FreePBX)](assets/images/laboratori.svg){ width="800" loading=lazy }](assets/images/laboratori.svg)
+  <figcaption>Dues zones: el que és intern i el que es publica.</figcaption>
+</figure>
 
 Zentyal i FreePBX van en màquines virtuals pròpies perquè depenen d'una versió concreta del
 sistema (Ubuntu 24.04 i Debian 12). La seguretat dels serveis la treballa també el mòdul C037 i

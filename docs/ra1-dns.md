@@ -94,13 +94,10 @@ Límits: cada etiqueta té fins a 63 caràcters i el nom complet fins a 253.
 - **Recursiva**: el client demana la resposta final. El resolutor del client sempre fa consultes recursives.
 - **Iterativa**: el servidor respon amb la millor referència que té ("pregunta a aquest altre").
 
-```text
-client ──(1) www.xtec.cat? recursiva──► resolutor (us1)
-                                          │(2) iterativa ──► servidor arrel  → "pregunta a .cat"
-                                          │(3) iterativa ──► servidors .cat  → "pregunta a xtec.cat"
-                                          │(4) iterativa ──► servidors xtec.cat → 83.247.151.214
-client ◄──(5) resposta (i es desa a la caché amb el seu TTL)
-```
+<figure markdown="span">
+  [![El resolutor pregunta a l'arrel, a .com i a example.com, i respon al client](assets/images/dns-resolucio.svg){ width="800" loading=lazy }](assets/images/dns-resolucio.svg)
+  <figcaption>Els passos 2 a 7 només es fan si la resposta no és a la caché.</figcaption>
+</figure>
 
 ### Caché i TTL
 

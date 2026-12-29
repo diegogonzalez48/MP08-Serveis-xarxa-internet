@@ -38,6 +38,11 @@
 | **IRC** | Històric, canals `#nom`, sense estat al servidor | InspIRCd, Libera.Chat |
 | Propietaris | Centralitzats, no federables | WhatsApp, Teams, Slack, Telegram |
 
+<figure markdown="span">
+  [![Dos servidors de xat de dominis diferents es connecten entre ells pel port 5269](assets/images/xmpp-federacio.svg){ width="800" loading=lazy }](assets/images/xmpp-federacio.svg)
+  <figcaption>Cada empresa té el seu servidor i tothom es pot escriure.</figcaption>
+</figure>
+
 Ports XMPP: **5222** (client-servidor, *c2s*), **5269** (servidor-servidor, *s2s*), 5280/5281 (HTTP, BOSH, pujada de fitxers).
 Registres DNS que localitzen el servei:
 
@@ -192,6 +197,11 @@ que pot recollir grups d'un servidor extern i servir-ne de propis.
 
 Un gestor de llistes rep el correu enviat a l'adreça de la llista i el reenvia a tots els
 subscriptors, gestionant altes, baixes, moderació i arxiu.
+
+<figure markdown="span">
+  [![El gestor comprova, modera, afegeix capçaleres i reparteix una còpia a cada subscriptor](assets/images/llista-distribucio.svg){ width="800" loading=lazy }](assets/images/llista-distribucio.svg)
+  <figcaption>Què fa el gestor entre el correu d'Anna i les quatre bústies.</figcaption>
+</figure>
 
 **Tipus de llista:**
 

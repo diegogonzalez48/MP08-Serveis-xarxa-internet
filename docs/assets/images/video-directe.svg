@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 590" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Del teu OBS a dos-cents espectadors</title>
+<desc id="d">OBS envia el vídeo a MediaMTX per RTMP o SRT. El servidor el reparteix per WebRTC, amb menys de mig segon de retard, o per HLS, amb 6 a 30 segons de retard però fàcil de repartir a molta gent. Amb HLS adaptatiu, el reproductor tria la qualitat.</desc>
+<defs><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="588" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Del teu OBS a dos-cents espectadors</text>
+<rect x="64" y="163" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="68" y="167" width="32" height="19" fill="#fff"/><path d="M80 190h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<text x="84" y="224" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">OBS Studio</text>
+<text x="84" y="243" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">càmera i pantalla</text>
+<polyline points="118,180 308,180" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)"/>
+<rect x="168.0" y="168.1" width="88" height="23.8" rx="6" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="212" y="184.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">RTMP 1935</text>
+<text x="212" y="210" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">o SRT 8890/UDP</text>
+<text x="212" y="152" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">1 flux de pujada</text>
+<rect x="310" y="116" width="140" height="146" rx="12" fill="#ffffff" stroke="#00695c" stroke-width="2.4"/>
+<rect x="358" y="144" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="394" cy="150.5" r="2.4" fill="#fff"/><rect x="364" y="149.2" width="16" height="2.6" fill="#fff"/>
+<rect x="358" y="159" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="394" cy="165.5" r="2.4" fill="#fff"/><rect x="364" y="164.2" width="16" height="2.6" fill="#fff"/>
+<rect x="358" y="174" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="394" cy="180.5" r="2.4" fill="#fff"/><rect x="364" y="179.2" width="16" height="2.6" fill="#fff"/>
+<text x="380" y="214" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">MediaMTX</text>
+<text x="380" y="236" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">rep, converteix</text>
+<text x="380" y="252" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">i reparteix</text>
+<polyline points="450,188 476,188 476,112 648,112" fill="none" stroke="#6a3d9a" stroke-width="3" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="506.0" y="100.1" width="104" height="23.8" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="558" y="116.9" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">WebRTC 8889</text>
+<text x="558" y="90" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">retard: menys de 0,5 s</text>
+<rect x="662" y="95" width="40" height="27" rx="3" fill="#6a3d9a"/><rect x="666" y="99" width="32" height="19" fill="#fff"/><path d="M678 122h8v5h7v4h-22v-4h7z" fill="#6a3d9a"/>
+<text x="682" y="154" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">Preguntes en directe</text>
+<polyline points="450,188 476,188 476,246 648,246" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)"/>
+<rect x="518.0" y="234.1" width="80" height="23.8" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.2"/>
+<text x="558" y="250.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">HLS 8888</text>
+<text x="558" y="224" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">retard: de 6 a 30 s</text>
+<rect x="662" y="229" width="40" height="27" rx="3" fill="#a34700"/><rect x="666" y="233" width="32" height="19" fill="#fff"/><path d="M678 256h8v5h7v4h-22v-4h7z" fill="#a34700"/>
+<text x="682" y="288" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">Molta gent alhora</text>
+<text x="28" y="326" font-size="16" fill="#00695c" text-anchor="start" font-weight="700">HLS adaptatiu: el vídeo a trossos i en diverses qualitats</text>
+<text x="28" y="364" font-size="14" fill="#17313a" text-anchor="start" font-weight="700">1080p</text>
+<text x="84" y="364" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">5 Mbit/s</text>
+<rect x="176" y="344" width="92" height="28" rx="5" fill="#a34700" stroke="#a34700" stroke-width="1.5"/>
+<text x="222" y="363" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">tros 1</text>
+<rect x="276" y="344" width="92" height="28" rx="5" fill="#a34700" stroke="#a34700" stroke-width="1.5"/>
+<text x="322" y="363" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">tros 2</text>
+<rect x="376" y="344" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="422" y="363" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 3</text>
+<rect x="476" y="344" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="522" y="363" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 4</text>
+<rect x="576" y="344" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="622" y="363" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 5</text>
+<rect x="676" y="344" width="92" height="28" rx="5" fill="#a34700" stroke="#a34700" stroke-width="1.5"/>
+<text x="722" y="363" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">tros 6</text>
+<text x="28" y="402" font-size="14" fill="#17313a" text-anchor="start" font-weight="700">720p</text>
+<text x="84" y="402" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">3 Mbit/s</text>
+<rect x="176" y="382" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="222" y="401" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 1</text>
+<rect x="276" y="382" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="322" y="401" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 2</text>
+<rect x="376" y="382" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="422" y="401" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 3</text>
+<rect x="476" y="382" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="522" y="401" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 4</text>
+<rect x="576" y="382" width="92" height="28" rx="5" fill="#a34700" stroke="#a34700" stroke-width="1.5"/>
+<text x="622" y="401" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">tros 5</text>
+<rect x="676" y="382" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="722" y="401" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 6</text>
+<text x="28" y="440" font-size="14" fill="#17313a" text-anchor="start" font-weight="700">360p</text>
+<text x="84" y="440" font-size="13" fill="#48606a" text-anchor="start" font-weight="400">0,8 Mbit/s</text>
+<rect x="176" y="420" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="222" y="439" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 1</text>
+<rect x="276" y="420" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="322" y="439" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 2</text>
+<rect x="376" y="420" width="92" height="28" rx="5" fill="#a34700" stroke="#a34700" stroke-width="1.5"/>
+<text x="422" y="439" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">tros 3</text>
+<rect x="476" y="420" width="92" height="28" rx="5" fill="#a34700" stroke="#a34700" stroke-width="1.5"/>
+<text x="522" y="439" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="700">tros 4</text>
+<rect x="576" y="420" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="622" y="439" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 5</text>
+<rect x="676" y="420" width="92" height="28" rx="5" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="722" y="439" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">tros 6</text>
+<text x="28" y="480" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El Wi-Fi empitjora al tros 3: el reproductor baixa de qualitat en lloc d&#x27;aturar-se, i després torna a pujar.</text>
+<rect x="28" y="498" width="744" height="62" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="522" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Qui paga la línia? 200 espectadors × 3 Mbit/s = 600 Mbit/s de sortida. Per a molta gent, HLS amb una CDN.</text>
+<text x="44" y="544" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Una contrasenya per emetre és imprescindible: sense, qualsevol podria sortir al teu canal.</text>
+</svg>

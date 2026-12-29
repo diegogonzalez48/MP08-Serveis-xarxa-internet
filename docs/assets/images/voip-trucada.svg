@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Una trucada són dues coses: avisar i parlar</title>
+<desc id="d">SIP, al port 5060, serveix per trucar, sonar, despenjar i penjar. La veu va a part, per RTP, en ports UDP alts. Si el tallafoc deixa passar SIP però no RTP, el telèfon sona i no se sent res.</desc>
+<defs><marker id="f6a3d9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6a3d9a"/></marker></defs>
+<rect x="1" y="1" width="798" height="618" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Una trucada són dues coses: avisar i parlar</text>
+<rect x="90" y="75" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="94" y="79" width="32" height="19" fill="#fff"/><path d="M106 102h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<rect x="378" y="70" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="76.5" r="2.4" fill="#fff"/><rect x="384" y="75.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="85" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="91.5" r="2.4" fill="#fff"/><rect x="384" y="90.2" width="16" height="2.6" fill="#fff"/>
+<rect x="378" y="100" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="414" cy="106.5" r="2.4" fill="#fff"/><rect x="384" y="105.2" width="16" height="2.6" fill="#fff"/>
+<rect x="670" y="75" width="40" height="27" rx="3" fill="#a34700"/><rect x="674" y="79" width="32" height="19" fill="#fff"/><path d="M686 102h8v5h7v4h-22v-4h7z" fill="#a34700"/>
+<text x="110" y="138" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Anna · 101</text>
+<text x="110" y="157" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">telèfon o Linphone</text>
+<polyline points="110,168 110,470" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="400" y="138" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">FreePBX</text>
+<text x="400" y="157" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">centraleta</text>
+<polyline points="400,168 400,470" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="690" y="138" font-size="15" fill="#17313a" text-anchor="middle" font-weight="700">Pau · 102</text>
+<text x="690" y="157" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">telèfon o Linphone</text>
+<polyline points="690,168 690,470" fill="none" stroke="#c3d0d4" stroke-width="2" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<polyline points="122,198 388,198" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="412,198 678,198" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="223.0" y="186.1" width="64" height="23.8" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="255" y="202.9" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">INVITE</text>
+<text x="545" y="188" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">«Vull parlar amb 102»</text>
+<polyline points="688,248 412,248" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="388,248 122,248" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="203.0" y="236.1" width="104" height="23.8" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="255" y="252.9" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">180 Ringing</text>
+<text x="545" y="238" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">«Està sonant»</text>
+<polyline points="688,298 412,298" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="388,298 122,298" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="223.0" y="286.1" width="64" height="23.8" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="255" y="302.9" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">200 OK</text>
+<text x="545" y="288" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">«Ha despenjat»</text>
+<polyline points="122,348 388,348" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="412,348 678,348" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="235.0" y="336.1" width="40" height="23.8" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="255" y="352.9" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">ACK</text>
+<text x="545" y="338" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">«Rebut, comencem»</text>
+<rect x="122" y="382" width="556" height="40" rx="20" fill="#00695c" stroke="#00695c" stroke-width="1.5"/>
+<text x="400" y="407" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">La veu, als dos sentits: RTP (o SRTP, xifrada)</text>
+<polyline points="122,450 388,450" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<polyline points="412,450 678,450" fill="none" stroke="#6a3d9a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#f6a3d9a)"/>
+<rect x="235.0" y="438.1" width="40" height="23.8" rx="6" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.2"/>
+<text x="255" y="454.9" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">BYE</text>
+<text x="545" y="440" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600">«Penjo»</text>
+<rect x="28" y="484" width="360" height="58" rx="9" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="208" y="508" font-size="15" fill="#6a3d9a" text-anchor="middle" font-weight="700">SIP · senyalització</text>
+<text x="208" y="529" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">5060/UDP · amb TLS, 5061/TCP</text>
+<rect x="412" y="484" width="360" height="58" rx="9" fill="#e0f2f0" stroke="#00695c" stroke-width="1.5"/>
+<text x="592" y="508" font-size="15" fill="#00695c" text-anchor="middle" font-weight="700">RTP · la veu</text>
+<text x="592" y="529" font-size="14" fill="#17313a" text-anchor="middle" font-weight="400">10000–20000/UDP a la centraleta</text>
+<rect x="28" y="554" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="578" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Sona però no se sent res? SIP passa i RTP no: mira el tallafoc i el NAT.</text>
+</svg>

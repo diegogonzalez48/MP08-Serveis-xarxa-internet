@@ -219,6 +219,11 @@ Una trucada VoIP separa:
   `200 OK`, `ACK`, `BYE`). El cos dels missatges SIP porta **SDP**, que negocia còdecs i ports.
 - **Mitjà** (la veu): **RTP** sobre UDP, normalment en un rang de ports alts (10000–20000).
 
+<figure markdown="span">
+  [![SIP fa sonar i despenjar; la veu va a part per RTP](assets/images/voip-trucada.svg){ width="800" loading=lazy }](assets/images/voip-trucada.svg)
+  <figcaption>Dos camins diferents: per això pot sonar i no sentir-se res.</figcaption>
+</figure>
+
 Una **centraleta IP** (PBX) com **Asterisk** (o FreePBX, que en dona una interfície web) registra
 **extensions**, encamina trucades, i ofereix bústia de veu, cues i IVR.
 

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 546" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">L&#x27;empresa simulada</title>
+<desc id="d">Internet arriba a IPFire, que separa dues zones. A la verda, la xarxa interna, hi ha us1, us2, Windows Server i els clients. A la taronja, la DMZ, hi ha Zentyal i FreePBX.</desc>
+<defs></defs>
+<rect x="1" y="1" width="798" height="544" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">L&#x27;empresa simulada</text>
+<path d="M366 110a15 15 0 0 1 1-30a22 22 0 0 1 41-6a17 17 0 0 1 25 14a11 11 0 0 1 1 22z" fill="#f1f5f6" stroke="#48606a" stroke-width="2.2"/>
+<text x="398" y="98" font-size="13" fill="#17313a" text-anchor="middle" font-weight="600">Internet</text>
+<text x="452" y="86" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">DNS del professorat · OVH</text>
+<text x="452" y="106" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">Amazon EC2 · casa (DDNS)</text>
+<polyline points="400,110 400,158" fill="none" stroke="#17313a" stroke-width="3" stroke-linejoin="round"/>
+<rect x="28" y="226" width="450" height="236" rx="12" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="42" y="249" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">Zona verda · xarxa interna</text>
+<rect x="502" y="226" width="270" height="236" rx="12" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="516" y="249" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">Zona taronja · DMZ</text>
+<polyline points="380,185 253,185 253,226" fill="none" stroke="#00695c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="420,185 637,185 637,226" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round"/>
+<rect x="391" y="158" width="18" height="54" rx="2" fill="#ffffff" stroke="#b3261e" stroke-width="2"/>
+<path d="M391 171h18M391 185h18M391 199h18M400 158v13M396 171v14M404 185v14M400 199v13" stroke="#b3261e" stroke-width="1.8"/>
+<rect x="308.0" y="146.1" width="64" height="23.8" rx="6" fill="#ffffff" stroke="#b3261e" stroke-width="1.2"/>
+<text x="340" y="162.9" font-size="14" fill="#b3261e" text-anchor="middle" font-weight="600">IPFire</text>
+<rect x="56" y="278" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="92" cy="284.5" r="2.4" fill="#fff"/><rect x="62" y="283.2" width="16" height="2.6" fill="#fff"/>
+<rect x="56" y="293" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="92" cy="299.5" r="2.4" fill="#fff"/><rect x="62" y="298.2" width="16" height="2.6" fill="#fff"/>
+<rect x="56" y="308" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="92" cy="314.5" r="2.4" fill="#fff"/><rect x="62" y="313.2" width="16" height="2.6" fill="#fff"/>
+<text x="112" y="290" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">us1</text>
+<text x="112" y="310" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">DNS primari</text>
+<text x="112" y="329" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">Kea · Apache</text>
+<rect x="272" y="278" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="308" cy="284.5" r="2.4" fill="#fff"/><rect x="278" y="283.2" width="16" height="2.6" fill="#fff"/>
+<rect x="272" y="293" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="308" cy="299.5" r="2.4" fill="#fff"/><rect x="278" y="298.2" width="16" height="2.6" fill="#fff"/>
+<rect x="272" y="308" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="308" cy="314.5" r="2.4" fill="#fff"/><rect x="278" y="313.2" width="16" height="2.6" fill="#fff"/>
+<text x="328" y="290" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">us2</text>
+<text x="328" y="310" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">DNS secundari</text>
+<text x="328" y="329" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">Nginx</text>
+<rect x="56" y="378" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="92" cy="384.5" r="2.4" fill="#fff"/><rect x="62" y="383.2" width="16" height="2.6" fill="#fff"/>
+<rect x="56" y="393" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="92" cy="399.5" r="2.4" fill="#fff"/><rect x="62" y="398.2" width="16" height="2.6" fill="#fff"/>
+<rect x="56" y="408" width="44" height="13" rx="2.5" fill="#00695c"/><circle cx="92" cy="414.5" r="2.4" fill="#fff"/><rect x="62" y="413.2" width="16" height="2.6" fill="#fff"/>
+<text x="112" y="390" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Windows Server</text>
+<text x="112" y="410" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">DNS del subdomini</text>
+<text x="112" y="429" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">IIS</text>
+<rect x="274" y="383" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="278" y="387" width="32" height="19" fill="#fff"/><path d="M290 410h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<text x="328" y="390" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Clients</text>
+<text x="328" y="410" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">Windows 11 · Ubuntu</text>
+<text x="328" y="429" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">telèfons IP</text>
+<rect x="522" y="278" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="558" cy="284.5" r="2.4" fill="#fff"/><rect x="528" y="283.2" width="16" height="2.6" fill="#fff"/>
+<rect x="522" y="293" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="558" cy="299.5" r="2.4" fill="#fff"/><rect x="528" y="298.2" width="16" height="2.6" fill="#fff"/>
+<rect x="522" y="308" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="558" cy="314.5" r="2.4" fill="#fff"/><rect x="528" y="313.2" width="16" height="2.6" fill="#fff"/>
+<text x="578" y="290" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">Zentyal 8.1</text>
+<text x="578" y="310" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">correu · SOGo · Jabber</text>
+<text x="578" y="329" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">domini</text>
+<rect x="522" y="378" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="558" cy="384.5" r="2.4" fill="#fff"/><rect x="528" y="383.2" width="16" height="2.6" fill="#fff"/>
+<rect x="522" y="393" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="558" cy="399.5" r="2.4" fill="#fff"/><rect x="528" y="398.2" width="16" height="2.6" fill="#fff"/>
+<rect x="522" y="408" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="558" cy="414.5" r="2.4" fill="#fff"/><rect x="528" y="413.2" width="16" height="2.6" fill="#fff"/>
+<text x="578" y="390" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">FreePBX 17</text>
+<text x="578" y="410" font-size="14" fill="#48606a" text-anchor="start" font-weight="400">telefonia IP</text>
+<text x="578" y="429" font-size="14" fill="#48606a" text-anchor="start" font-weight="400"></text>
+<rect x="28" y="478" width="744" height="40" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="502" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El que es publica a Internet va a la DMZ: si algú hi entra, encara no és a la xarxa interna.</text>
+</svg>

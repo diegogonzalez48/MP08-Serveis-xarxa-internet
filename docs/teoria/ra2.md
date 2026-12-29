@@ -47,20 +47,10 @@ El client encara no té adreça quan comença, per això els primers missatges v
 
 Una sol·licitud de configuració (criteri 2.2) segueix quatre passos:
 
-```text
- Client (sense IP)                                     Servidor DHCP
-     │ 1. DHCPDISCOVER  (difusió, «hi ha cap servidor?»)     │
-     │──────────────────────────────────────────────────────▶│
-     │ 2. DHCPOFFER     (oferta: 192.0.2.101, màscara, ...)   │
-     │◀──────────────────────────────────────────────────────│
-     │ 3. DHCPREQUEST   (difusió, «accepto l'oferta d'aquest │
-     │                   servidor»; els altres la retiren)    │
-     │──────────────────────────────────────────────────────▶│
-     │ 4. DHCPACK       (confirmació i temps de préstec)      │
-     │◀──────────────────────────────────────────────────────│
-     │   (opcional) prova ARP per comprovar que l'adreça       │
-     │   no la fa servir ningú; si està ocupada → DHCPDECLINE  │
-```
+<figure markdown="span">
+  [![Els quatre missatges de DHCP i la durada de la concessió: renovació al 50 % i al 87,5 %](../assets/images/dhcp-dora.svg){ width="800" loading=lazy }](../assets/images/dhcp-dora.svg)
+  <figcaption>Quatre missatges per tenir adreça, i un lloguer que s'ha de renovar.</figcaption>
+</figure>
 
 - El **DHCPREQUEST** va per difusió perquè, si hi ha diversos servidors, tots sàpiguen quina oferta s'ha
   acceptat i alliberin les altres.

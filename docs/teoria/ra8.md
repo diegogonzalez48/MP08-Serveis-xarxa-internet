@@ -92,6 +92,11 @@ i **subtítols en imatge**. Per generar una miniatura d'un vídeo amb FFmpeg:
 
 ### Transmissió adaptativa
 
+<figure markdown="span">
+  [![OBS envia un flux a MediaMTX, que el reparteix per WebRTC o per HLS en diverses qualitats](../assets/images/video-directe.svg){ width="800" loading=lazy }](../assets/images/video-directe.svg)
+  <figcaption>Menys retard o més públic: cada protocol tria una cosa.</figcaption>
+</figure>
+
 En lloc d'una sola qualitat, el servidor ofereix una **escala de qualitats** (*bitrate ladder*) i el reproductor tria
 segons l'amplada de banda i la pantalla, i canvia durant la reproducció:
 

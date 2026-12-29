@@ -127,14 +127,10 @@ treball i comunitats de projectes.
 
 ### Funcionament
 
-```text
- Remitent ──SMTP──▶ MTA ──▶ Gestor de llistes (llista@example.com)
-                               │ 1. Comprova si el remitent pot enviar (subscriptor? moderació?)
-                               │ 2. Afegeix capçaleres i peu, arxiva el missatge
-                               │ 3. Lliura una còpia a cada subscriptor
-                               ▼
-                   MTA ──SMTP──▶ subscriptor1, subscriptor2, ..., subscriptorN
-```
+<figure markdown="span">
+  [![El gestor comprova, modera, afegeix capçaleres i reparteix una còpia a cada subscriptor](../assets/images/llista-distribucio.svg){ width="800" loading=lazy }](../assets/images/llista-distribucio.svg)
+  <figcaption>Què fa el gestor entre el correu d'Anna i les quatre bústies.</figcaption>
+</figure>
 
 - **Protocols**: només es fa servir **SMTP** per rebre i lliurar, i **HTTP** per a la interfície web d'administració,
   de subscripció i dels arxius.
@@ -284,6 +280,11 @@ Els quatre valors són **prioritat, pes, port i destinació**. Permeten que els 
 `xmpp.example.com`. El certificat, però, ha de ser vàlid per a **`example.com`**, el domini del JID: és l'errada més habitual en posar en marxa la federació.
 
 ### Federació: dos servidors que parlen
+
+<figure markdown="span">
+  [![Dos servidors de xat de dominis diferents es connecten entre ells pel port 5269](../assets/images/xmpp-federacio.svg){ width="800" loading=lazy }](../assets/images/xmpp-federacio.svg)
+  <figcaption>Cada empresa té el seu servidor i tothom es pot escriure.</figcaption>
+</figure>
 
 Perquè `anna@example.com` parli amb `pau@example.net`:
 

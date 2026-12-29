@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Xat federat: funciona com el correu</title>
+<desc id="d">Anna es connecta al servidor d&#x27;asix2.lan pel port 5222. Els dos servidors parlen entre ells pel 5269 i Pere és connectat al d&#x27;altre.cat pel 5222. Cada servidor troba l&#x27;altre amb un registre SRV del DNS.</desc>
+<defs><marker id="f00695c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#00695c"/></marker><marker id="f0b57a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b57a4"/></marker><marker id="fa34700" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a34700"/></marker></defs>
+<rect x="1" y="1" width="798" height="478" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Xat federat: funciona com el correu</text>
+<rect x="28" y="62" width="330" height="230" rx="12" fill="#e3eefa" stroke="#0b57a4" stroke-width="1.6"/>
+<text x="42" y="85" font-size="15" fill="#0b57a4" text-anchor="start" font-weight="700">asix2.lan</text>
+<rect x="442" y="62" width="330" height="230" rx="12" fill="#fdeedd" stroke="#a34700" stroke-width="1.6"/>
+<text x="456" y="85" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">altre.cat</text>
+<rect x="62" y="153" width="40" height="27" rx="3" fill="#0b57a4"/><rect x="66" y="157" width="32" height="19" fill="#fff"/><path d="M78 180h8v5h7v4h-22v-4h7z" fill="#0b57a4"/>
+<rect x="270" y="148" width="44" height="13" rx="2.5" fill="#0b57a4"/><circle cx="306" cy="154.5" r="2.4" fill="#fff"/><rect x="276" y="153.2" width="16" height="2.6" fill="#fff"/>
+<rect x="270" y="163" width="44" height="13" rx="2.5" fill="#0b57a4"/><circle cx="306" cy="169.5" r="2.4" fill="#fff"/><rect x="276" y="168.2" width="16" height="2.6" fill="#fff"/>
+<rect x="270" y="178" width="44" height="13" rx="2.5" fill="#0b57a4"/><circle cx="306" cy="184.5" r="2.4" fill="#fff"/><rect x="276" y="183.2" width="16" height="2.6" fill="#fff"/>
+<polyline points="114,170 260,170" fill="none" stroke="#0b57a4" stroke-width="3" stroke-linejoin="round" marker-end="url(#f0b57a4)" marker-start="url(#f0b57a4)"/>
+<rect x="163.0" y="158.1" width="48" height="23.8" rx="6" fill="#ffffff" stroke="#0b57a4" stroke-width="1.2"/>
+<text x="187.0" y="174.9" font-size="14" fill="#0b57a4" text-anchor="middle" font-weight="600">5222</text>
+<text x="187.0" y="200" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">client – servidor</text>
+<text x="48" y="232" font-size="14" fill="#0b57a4" text-anchor="start" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">anna@asix2.lan</text>
+<text x="292" y="218" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700">Prosody</text>
+<rect x="698" y="153" width="40" height="27" rx="3" fill="#a34700"/><rect x="702" y="157" width="32" height="19" fill="#fff"/><path d="M714 180h8v5h7v4h-22v-4h7z" fill="#a34700"/>
+<rect x="486" y="148" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="522" cy="154.5" r="2.4" fill="#fff"/><rect x="492" y="153.2" width="16" height="2.6" fill="#fff"/>
+<rect x="486" y="163" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="522" cy="169.5" r="2.4" fill="#fff"/><rect x="492" y="168.2" width="16" height="2.6" fill="#fff"/>
+<rect x="486" y="178" width="44" height="13" rx="2.5" fill="#a34700"/><circle cx="522" cy="184.5" r="2.4" fill="#fff"/><rect x="492" y="183.2" width="16" height="2.6" fill="#fff"/>
+<polyline points="686,170 540,170" fill="none" stroke="#a34700" stroke-width="3" stroke-linejoin="round" marker-end="url(#fa34700)" marker-start="url(#fa34700)"/>
+<rect x="589.0" y="158.1" width="48" height="23.8" rx="6" fill="#ffffff" stroke="#a34700" stroke-width="1.2"/>
+<text x="613.0" y="174.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600">5222</text>
+<text x="613.0" y="200" font-size="13" fill="#48606a" text-anchor="middle" font-weight="400">client – servidor</text>
+<text x="752" y="232" font-size="14" fill="#a34700" text-anchor="end" font-weight="700" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">pere@altre.cat</text>
+<text x="508" y="218" font-size="14" fill="#17313a" text-anchor="middle" font-weight="700">ejabberd</text>
+<polyline points="324,170 476,170" fill="none" stroke="#00695c" stroke-width="3.4" stroke-linejoin="round" marker-end="url(#f00695c)" marker-start="url(#f00695c)"/>
+<rect x="376.0" y="158.1" width="48" height="23.8" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.2"/>
+<text x="400" y="174.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600">5269</text>
+<text x="400" y="134" font-size="13" fill="#00695c" text-anchor="middle" font-weight="600">entre</text>
+<text x="400" y="150" font-size="13" fill="#00695c" text-anchor="middle" font-weight="600">servidors</text>
+<polyline points="400,186 400,316" fill="none" stroke="#6a3d9a" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="120" y="318" width="560" height="44" rx="9" fill="#f0e8f8" stroke="#6a3d9a" stroke-width="1.5"/>
+<text x="400" y="345" font-size="14" fill="#6a3d9a" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">DNS: _xmpp-server._tcp.altre.cat  SRV  …  5269</text>
+<rect x="28" y="382" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="406" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">TLS protegeix cada tram, però els servidors llegeixen el missatge. Perquè només el llegeixin</text>
+<text x="44" y="428" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">l&#x27;Anna i en Pere cal xifratge d&#x27;extrem a extrem (OMEMO). En un servei tancat, en canvi,</text>
+<text x="44" y="450" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">normalment només parles amb qui hi té compte.</text>
+</svg>
