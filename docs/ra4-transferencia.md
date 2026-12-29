@@ -213,7 +213,8 @@ ftpd_banner=Servidor FTP ASIX2 - accés restringit
 # Usuari només per a FTP, sense shell interactiva
 sudo useradd -m -d /srv/ftp/usuaris/anna -s /usr/sbin/nologin anna
 sudo passwd anna
-echo anna | sudo tee -a /etc/vsftpd.user_list
+# Amb userlist_deny=NO, l'accés anònim també ha de ser a la llista
+printf 'anna\nanonymous\nftp\n' | sudo tee -a /etc/vsftpd.user_list
 grep -q nologin /etc/shells || echo /usr/sbin/nologin | sudo tee -a /etc/shells   # PAM ho exigeix
 
 # Gàbia: arrel no modificable i subdirectori de treball

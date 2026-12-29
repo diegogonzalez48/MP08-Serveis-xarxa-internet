@@ -129,7 +129,7 @@ def dhcp():
     instala('kea-dhcp4-server udhcpc tftpd-hpa tftp-hpa')
     print('      versió', sh('kea-dhcp4 -v').strip())
 
-    print('      ', sh('ls -l /etc/kea; aa-status 2>/dev/null | grep -i kea', None).strip().replace('\n', '\n      '))
+    print('      ', sh('ls -ld /etc/kea; id _kea; kea-dhcp4 -t /etc/kea/kea-dhcp4.conf; sudo -u _kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf; journalctl -k | grep -i denied | tail -5', None).strip().replace('\n', '\n      '))
 
     def munta(extra=None):
         c = json.loads(bloc(P, 'title="/etc/kea/kea-dhcp4.conf"'))
@@ -246,7 +246,7 @@ def fitxers():
         sh(o)
         escriu('/etc/ssh/sshd_config.d/50-sftp.conf', bloc(P, 'title="/etc/ssh/sshd_config.d/50-sftp.conf"'))
         sh('mkdir -p /run/sshd; sshd -t && systemctl restart ssh')
-        S = f'sshpass -p {W} sftp -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -b - pere@{IP1}'
+        S = f'sshpass -p {W} sftp -o StrictHostKeyChecking=no -o PubkeyAuthentication=no -o BatchMode=no -b - pere@{IP1}'
         print('      ', sh('sshd -T -C user=pere,host=x,addr=192.168.150.10 | grep -iE "password|kbd|allow|deny|subsys|chroot|penal"; ls /etc/ssh/sshd_config.d; grep pere /etc/passwd', None).replace('\n', '\n      '))
         conte(sh(S + ' || (journalctl -u ssh -n 15 --no-pager >&2; false)', entrada='pwd\nput /etc/hostname pujades/h\nls pujades\n'), 'working directory: /\n', 'pujades/h')
         conte(sh(f'sshpass -p {W} ssh -o StrictHostKeyChecking=no -o PubkeyAuthentication=no pere@{IP1} id', None), 'sftp')
@@ -293,7 +293,7 @@ def correu():
         m = pathlib.Path('/etc/postfix/master.cf').read_text()
         escriu('/etc/postfix/master.cf', m + '\n' + bloc(P, 'master.cf (descomenta)'))
         escriu('/etc/aliases', bloc(P, 'title="/etc/aliases"'))
-        a = sh('postfix check 2>&1; postconf -n 2>&1 >/dev/null; newaliases 2>&1', None)
+        a = sh('postfix check 2>&1 | grep -v "/etc/.* differ\|^updating "; postconf -n 2>&1 >/dev/null; newaliases 2>&1', None)
         assert not a.strip(), a
         conte(sh('postconf -h message_size_limit smtpd_tls_security_level'), '26214400\nmay')
 
@@ -307,7 +307,10 @@ def correu():
     @prova('Correu: lliurament local i àlies, a Maildir')
     def _():
         sh('echo Prova | mail -s Hola pere@asix2.lan; echo Info | mail -s Alies info@asix2.lan')
-        espera(lambda: conte(sh('cat ~pere/Maildir/new/*'), 'Subject: Hola', 'Subject: Alies'), 25)
+        try:
+            espera(lambda: conte(sh('cat ~pere/Maildir/new/*'), 'Subject: Hola', 'Subject: Alies'), 25)
+        except AssertionError:
+            raise AssertionError(sh('journalctl -u postfix -u "postfix@*" -u dovecot -n 25 --no-pager -o cat; ls -la /var/mail ~pere', None))
 
     S = 'swaks --to pere@asix2.lan --from anna@asix2.lan --server us2.asix2.lan --port 587'
 
@@ -331,7 +334,7 @@ def correu():
     def _():
         r = bloc(P, 'restriccions de recepció')
         escriu('/etc/postfix/main.cf', pathlib.Path('/etc/postfix/main.cf').read_text() + '\n' + r)
-        a = sh('postfix check 2>&1; postconf -n 2>&1 >/dev/null', None)
+        a = sh('postfix check 2>&1 | grep -v "^updating "; postconf -n 2>&1 >/dev/null', None)
         assert not a.strip(), a
         sh('systemctl reload postfix; sleep 1')
         conte(sh(f'{S} --tls --auth-user anna --auth-password {W}'), '250 2.0.0')

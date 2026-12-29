@@ -193,6 +193,8 @@ ls ~pere/Maildir/new/
     # 10-mail.conf
     mail_driver = maildir
     mail_path = ~/Maildir
+    # Buit: si no, la safata d'entrada continua a /var/mail
+    mail_inbox_path =
 
     # 10-ssl.conf
     ssl = required
@@ -202,6 +204,8 @@ ls ~pere/Maildir/new/
     # 10-auth.conf
     auth_mechanisms = plain login
     auth_allow_cleartext = no
+    # Postfix lliura a pere@asix2.lan, però el compte de Linux es diu pere
+    auth_username_format = %{user | username | lower}
 
     # 10-master.conf: autenticació SMTP per a Postfix i socket LMTP
     service auth {
