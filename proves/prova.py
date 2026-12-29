@@ -166,15 +166,17 @@ def dhcp():
     @prova('DHCPv6: RA amb M=1 i adreça, DNS i domini donats per Kea')
     def _():
         instala('kea-dhcp6-server radvd dhcpcd-base')
+        abans = sh('cat /etc/resolv.conf')
         sh('ip -6 addr replace fd00:80::10/64 dev enp1s0 nodad')
         escriu('/etc/radvd.conf', bloc(P, 'title="/etc/radvd.conf"'))
         pathlib.Path('/etc/kea/kea-dhcp6.conf').write_text(bloc(P, 'title="/etc/kea/kea-dhcp6.conf"'))
         for l in bloc(P, 'kea-dhcp6 -t').splitlines()[:2]: sh(l)
         sh('sleep 3; systemctl is-active kea-dhcp6-server radvd')
-        d = sh('ip netns exec cli timeout 45 dhcpcd -6 -B -1 -d -t 30 enp1s0 >/tmp/d6 2>&1 </dev/null; cat /tmp/d6; ip -n cli -6 addr show dev enp1s0; ip -n cli -6 route', None)
+        d = sh('ip netns exec cli timeout 45 dhcpcd -6 -B -1 -d -t 30 -C resolv.conf enp1s0 >/tmp/d6 2>&1 </dev/null; cat /tmp/d6; ip -n cli -6 addr show dev enp1s0; ip -n cli -6 route', None)
         assert re.search(r'inet6 fd00:80::(1[0-9a-f]{3}|50)/', d), d + sh('journalctl -u kea-dhcp6-server -u radvd -n 20 --no-pager -o cat', None)
         assert 'default' not in d.split('inet6', 1)[1], 'us1 s\'anuncia com a porta d\'enllaç:\n' + d
         conte(sh('cat /var/lib/kea/kea-leases6.csv'), 'fd00:80::')
+        assert sh('cat /etc/resolv.conf') == abans, 'el client de prova ha canviat el DNS de l\'amfitrió'
 
     @prova('TFTP: descarregar un fitxer')
     def _():
