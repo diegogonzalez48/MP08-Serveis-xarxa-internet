@@ -310,6 +310,9 @@ smtpd_recipient_restrictions =
     reject_rbl_client zen.spamhaus.org
 ```
 
+!!! tip "Practica-ho: vuit missatges"
+    Material opcional. Al [lab 1 de Correu segur](https://diegogonzalez48.github.io/Correu-Segur/labs/lab1/) avalues SPF, DKIM i DMARC de vuit missatges, sense enviar res. N'hi ha un de legítim que cau i una estafa que ho passa tot.
+
 ## 7. Correu segur: signatura i xifratge
 
 TLS protegeix el missatge **en trànsit entre dos punts**, però als servidors es desa en clar. Per

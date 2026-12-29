@@ -453,6 +453,9 @@ Altres bones pràctiques: `ServerTokens Prod` i `ServerSignature Off` (Apache) o
 `X-Content-Type-Options: nosniff` i `Content-Security-Policy`; un tallafoc d'aplicació (WAF) com
 ModSecurity.
 
+!!! tip "Practica-ho: vuit webs trencats"
+    Material opcional. Al [lab 2 de Certificats segurs](https://diegogonzalez48.github.io/Certificats-Segurs/labs/lab2/) diagnostiques vuit errors d'HTTPS (caducat, sense la intermèdia, nom equivocat…). La [L4](https://diegogonzalez48.github.io/Certificats-Segurs/l4-renovar/) explica com renovar-los sols.
+
 ## 7. Monitorització
 
 === "mod_status (Apache)"
