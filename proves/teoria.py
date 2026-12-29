@@ -320,8 +320,10 @@ P = 'teoria/ra5.md'
 @prova('RA5: la sessió SMTP amb STARTTLS i la denegació de relé')
 def _():
     sh("""postconf -e myhostname=mx.example.net 'mydestination=mx.example.net, example.net, localhost' smtpd_tls_cert_file=/t/fullchain.pem smtpd_tls_key_file=/t/s.key \
-smtpd_tls_security_level=may mynetworks=127.0.0.0/8 inet_interfaces=all inet_protocols=ipv4 'smtpd_banner=$myhostname ESMTP' maillog_file=/var/log/mail.log 'smtpd_relay_restrictions=' 'master_service_disable='
-postconf -X smtpd_relay_restrictions; id pau >/dev/null 2>&1 || useradd -m pau; newaliases; postfix start""")
+smtpd_tls_security_level=may mynetworks=127.0.0.0/8 inet_interfaces=all inet_protocols=ipv4 'smtpd_banner=$myhostname ESMTP' maillog_file=/var/log/mail.log 'smtpd_relay_restrictions='
+postconf -X smtpd_relay_restrictions; id pau >/dev/null 2>&1 || useradd -m pau; newaliases; postfix check""")
+    # «postfix start» ho demana a systemd, i s'engegaria fora d'aquesta xarxa aïllada.
+    sh('/usr/lib/postfix/sbin/master -w')
     try:
         espera(lambda: conte(sh('ss -ltn'), ':25 '))
     except AssertionError:
@@ -330,7 +332,7 @@ postconf -X smtpd_relay_restrictions; id pau >/dev/null 2>&1 || useradd -m pau; 
     igual(5, o, *[l for l in bloc(P, 'TLS started').splitlines() if 'STARTTLS' not in l], '250-STARTTLS', '-> STARTTLS')
     o = sh('swaks --server mx.example.net --local-interface 192.0.2.25 --from anna@example.com --to b@example.org', None)
     igual(5, o, '<** 454 4.7.1 <b@example.org>: Relay access denied')
-    sh("postconf -e 'smtpd_relay_restrictions=permit_mynetworks,reject_unauth_destination'; postfix reload; sleep 1")
+    sh("postconf -e 'smtpd_relay_restrictions=permit_mynetworks,reject_unauth_destination'; pkill -HUP -x master; sleep 1")
     conte(sh('swaks --server mx.example.net --local-interface 192.0.2.25 --from anna@example.com --to b@example.org', None), '554 5.7.1')
 
 
@@ -446,6 +448,6 @@ def _():
     conte(pathlib.Path('720p/index.m3u8').read_text(), '#EXTINF:4.000000')
 
 
-sh('nginx -c /t/n.conf -s stop; pkill -x vsftpd; pkill -f /t/sd; postfix stop; pkill -x innd', None)
+sh('nginx -c /t/n.conf -s stop; pkill -x vsftpd; pkill -f /t/sd; pkill -x master; pkill -x innd', None)
 print(f'\n{be} bé, {len(mal)} malament, {saltades} no provades')
 sys.exit(bool(mal))
